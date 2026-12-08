@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v1-amdt68';
+const CACHE_NAME = 'meq-freq-v2-garmin-ui';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
