@@ -1,0 +1,18 @@
+{
+  "name": "MEQ_FREQ — Frecuencias Aeronáuticas Chile",
+  "short_name": "MEQ_FREQ",
+  "description": "Buscador offline de frecuencias radiales aeronáuticas de Chile (AIP Vol. I AMDT 68)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230b1120'/><rect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%2338bdf8' stroke-width='20'/><text x='50%' y='46%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='120' fill='%2338bdf8'>MEQ</text><text x='50%' y='66%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='96' fill='%2310b981'>FREQ</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

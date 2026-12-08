@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MEQ_FREQ" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>MEQ_FREQ | Buscador Offline de Frecuencias Aeronáuticas de Chile</title>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263449;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-indigo: #818cf8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-info h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .offline-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      text-transform: uppercase;
+    }
+
+    .brand-info p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .quick-refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .ref-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ref-pill:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .ref-pill strong {
+      font-family: var(--font-mono);
+      color: var(--accent-amber);
+    }
+
+    .ref-pill.emerg strong {
+      color: var(--accent-rose);
+    }
+
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem;
+      flex: 1;
+    }
+
+    .filter-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    @media (max-width: 960px) {
+      .filter-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-grid .search-box {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-grid .search-box {
+        grid-column: span 1;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"], select {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease;
+      width: 100%;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      height: 41px;
+    }
+
+    .btn-clear:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      align-items: center;
+    }
+
+    .quick-chips span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-right: 0.25rem;
+    }
+
+    .chip {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .stats-bar strong {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .view-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .freq-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .freq-card:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .oaci-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .service-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .service-badge.twr { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .service-badge.app { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .service-badge.afis { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .service-badge.tiba { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+    .service-badge.emerg { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 0.35rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .freq-display {
+      background: var(--bg-primary);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .freq-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      letter-spacing: 0.03em;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .card-meta span strong {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .table-wrapper {
+      display: none;
+      overflow-x: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .td-freq {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-emerald);
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: #090d16;
+      margin-top: 2rem;
+    }
+
+    footer strong {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <div class="brand">
+      <div class="brand-badge">MEQ_FREQ</div>
+      <div class="brand-info">
+        <h1>
+          Frecuencias Radiales Aeronáuticas de Chile
+          <span class="offline-pill" id="offlineStatus">OFFLINE LISTO</span>
+        </h1>
+        <p>Referencia rápida para pilotos • AIP Chile Vol. I (AMDT 68 — 26 NOV 2026)</p>
+      </div>
+    </div>
+
+    <div class="quick-refs">
+      <div class="ref-pill" onclick="copyText('118.2 MHz', this)" title="Clic para copiar frecuencia TIBA estándar">
+        <span>TIBA Estándar:</span>
+        <strong>118.2 MHz</strong>
+      </div>
+      <div class="ref-pill emerg" onclick="copyText('121.5 MHz', this)" title="Clic para copiar frecuencia de Emergencia">
+        <span>EMERG:</span>
+        <strong>121.5 MHz</strong>
+      </div>
+      <div class="ref-pill" onclick="copyText('122.4 MHz', this)" title="Clic para copiar Santiago Información">
+        <span>STGO INFO:</span>
+        <strong>122.4 MHz</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="filter-panel">
+    <div class="filter-grid">
+      <div class="field-group search-box">
+        <label for="searchInput">Buscar Aeródromo, OACI, Ciudad o Frecuencia</label>
+        <input type="text" id="searchInput" placeholder="Ej: SCEL, Tobalaba, 118.1, Temuco, AMB, Pudahuel..." autocomplete="off" />
+      </div>
+
+      <div class="field-group">
+        <label for="oaciSelect">Aeródromo / FIR (OACI)</label>
+        <select id="oaciSelect">
+          <option value="">Todos los aeródromos / FIR</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="categorySelect">Categoría</label>
+        <select id="categorySelect">
+          <option value="">Todas las categorías</option>
+          <option value="ACC / FIR / Oceánico / SAR">ACC / FIR / Oceánico / SAR</option>
+          <option value="Aeródromo Controlado / AFIS / MIL">Controlados / AFIS / MIL</option>
+          <option value="No Controlado (TIBA / PCL / Privada)">No Controlados (TIBA / PCL)</option>
+          <option value="Radioayudas (VOR / ILS / DME)">Radioayudas (VOR / ILS / DME)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="serviceSelect">Servicio</label>
+        <select id="serviceSelect">
+          <option value="">Todos los servicios</option>
+          <option value="TWR">TWR (Torre)</option>
+          <option value="APP">APP / RDR (Aproximación)</option>
+          <option value="GNDC">GNDC (Terrestre)</option>
+          <option value="AFIS">AFIS (Información AD)</option>
+          <option value="TIBA">TIBA / PCL</option>
+          <option value="ACC">ACC / FIS / FSS</option>
+          <option value="VOR">VOR / DVOR</option>
+          <option value="ILS">ILS (LOC / GP)</option>
+        </select>
+      </div>
+
+      <button class="btn-clear" id="clearBtn" title="Limpiar todos los filtros">Limpiar</button>
+    </div>
+
+    <div class="quick-chips">
+      <span>Accesos rápidos:</span>
+      <button class="chip" data-oaci="SCEL">SCEL (Santiago)</button>
+      <button class="chip" data-oaci="SCTB">SCTB (Tobalaba)</button>
+      <button class="chip" data-oaci="SCFA">SCFA (Antofagasta)</button>
+      <button class="chip" data-oaci="SCDA">SCDA (Iquique)</button>
+      <button class="chip" data-oaci="SCIE">SCIE (Concepción)</button>
+      <button class="chip" data-oaci="SCQP">SCQP (Temuco)</button>
+      <button class="chip" data-oaci="SCTE">SCTE (Puerto Montt)</button>
+      <button class="chip" data-oaci="SCCI">SCCI (Punta Arenas)</button>
+      <button class="chip" data-oaci="SCIP">SCIP (Isla de Pascua)</button>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div>Mostrando <strong id="resultCount">0</strong> registros aeronáuticos</div>
+    <div class="view-toggle">
+      <button class="view-btn active" id="btnCards">Tarjetas</button>
+      <button class="view-btn" id="btnTable">Tabla Compacta</button>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="cardsContainer"></div>
+
+  <div class="table-wrapper" id="tableContainer">
+    <table>
+      <thead>
+        <tr>
+          <th>OACI</th>
+          <th>Aeródromo / Estación</th>
+          <th>Dependencia / Distintivo</th>
+          <th>Servicio</th>
+          <th>Frecuencia</th>
+          <th>Horario (UTC)</th>
+          <th>Observaciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.35rem;">No se encontraron frecuencias con esos criterios</p>
+    <p>Intenta buscar por código OACI (ej. SCEL, SCVM), nombre de ciudad o frecuencia (ej. 118.2).</p>
+  </div>
+</main>
+
+<footer>
+  <p><strong>MEQ_FREQ</strong> • Base de datos integrada de la <strong>AIP Chile Volumen I (Enmienda 68, DGAC)</strong> • Operación 100% Offline.</p>
+  <p style="margin-top: 0.25rem;">Uso referencial para planificación y consulta en vuelo. Verifique siempre NOTAM y SUP AIP vigentes antes de operar.</p>
+</footer>
+
+<script>
+  // Registro de Service Worker para caché offline en vuelo (PWA)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          const badge = document.getElementById('offlineStatus');
+          if (badge) badge.textContent = 'OFFLINE EN CACHÉ ✓';
+        })
+        .catch(() => {});
+    });
+  }
+
+  const FREQ_DATA = [{"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCFZ", "lugar": "FIR Antofagasta (SCFZ)", "dependencia": "ACC Iquique", "distintivo": "Iquique Radar", "servicio": "ACC / RDR", "frecuencia": "128.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Norte"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCFZ", "lugar": "FIR Antofagasta (SCFZ)", "dependencia": "ACC Iquique", "distintivo": "Iquique Radar", "servicio": "ACC / RDR", "frecuencia": "128.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Sur"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCFZ", "lugar": "FIR Antofagasta (SCFZ)", "dependencia": "FSS Iquique", "distintivo": "Iquique Radio", "servicio": "FSS / FIS", "frecuencia": "127.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Información de vuelo"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCFZ", "lugar": "FIR Antofagasta (SCFZ)", "dependencia": "FSS Antofagasta", "distintivo": "Antofagasta Radio", "servicio": "FSS / FIS", "frecuencia": "127.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Cobertura limitada a 21 NM ARP SCFA"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "129.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Norte (33°23'08\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "126.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Sur (33°23'S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "129.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Norte (33°22'34\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "119.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Norte (33°22'34\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "121.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Sur (33°22'34\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "120.4 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Sur (33°22'34\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "123.8 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Norte (33°23'00\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "135.8 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Sur (35°14'22\"S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Radar", "servicio": "ACC / RDR", "frecuencia": "135.4 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control de Área"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "ACC Santiago", "distintivo": "Santiago Información", "servicio": "FIS", "frecuencia": "122.4 MHz", "banda": "VHF", "horario": "08:00 LMT – FCCV", "observaciones": "Información de vuelo VFR / TMA"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "FSS Santiago", "distintivo": "Santiago Radio", "servicio": "FSS / FIS", "frecuencia": "127.0 MHz", "banda": "VHF", "horario": "IVNO 1200-FCCV / VRNO 1100-FCCV", "observaciones": "Red Norte (entre 28°30'S y 33°23'S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCEZ", "lugar": "FIR Santiago (SCEZ)", "dependencia": "FSS Santiago", "distintivo": "Santiago Radio", "servicio": "FSS / FIS", "frecuencia": "127.5 MHz", "banda": "VHF", "horario": "IVNO 1200-FCCV / VRNO 1100-FCCV", "observaciones": "Red Sur (entre 33°23'S y 38°30'S)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "ACC Puerto Montt", "distintivo": "Puerto Montt Radar", "servicio": "ACC / RDR", "frecuencia": "128.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control de Área"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "ACC Puerto Montt", "distintivo": "Puerto Montt Radar", "servicio": "ACC / RDR", "frecuencia": "120.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Norte paralelo 42°45'S"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "ACC Puerto Montt", "distintivo": "Puerto Montt Radar", "servicio": "ACC / RDR", "frecuencia": "128.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sur paralelo 42°45'S"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "ACC Puerto Montt", "distintivo": "Puerto Montt Radar", "servicio": "ACC / RDR", "frecuencia": "121.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Espacio aéreo superior / TMA"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "FSS Puerto Montt", "distintivo": "Puerto Montt Radio", "servicio": "FSS / FIS", "frecuencia": "126.9 MHz", "banda": "VHF", "horario": "HJ", "observaciones": "VHF Información de vuelo"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCTZ", "lugar": "FIR Puerto Montt (SCTZ)", "dependencia": "FSS Puerto Montt", "distintivo": "Puerto Montt Radio", "servicio": "FSS / FIS", "frecuencia": "5454 KHz", "banda": "HF", "horario": "HJ", "observaciones": "HF Información de vuelo"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "ACC Punta Arenas", "distintivo": "Punta Arenas Centro", "servicio": "ACC / RDR", "frecuencia": "128.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control de Área"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "ACC Punta Arenas", "distintivo": "Punta Arenas Centro", "servicio": "ACC / RDR", "frecuencia": "123.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control de Área"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "FSS Punta Arenas", "distintivo": "Punta Arenas Radio", "servicio": "FSS / FIS", "frecuencia": "3446 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "FSS Punta Arenas", "distintivo": "Punta Arenas Radio", "servicio": "FSS / FIS", "frecuencia": "5481 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "FSS Punta Arenas", "distintivo": "Punta Arenas Radio", "servicio": "FSS / FIS", "frecuencia": "6649 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCCZ", "lugar": "FIR Punta Arenas (SCCZ)", "dependencia": "FSS Punta Arenas", "distintivo": "Punta Arenas Radio", "servicio": "FSS / FIS", "frecuencia": "10024 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCIZ / OCA", "lugar": "FIR Isla de Pascua (SCIZ) / OCA", "dependencia": "ACC Oceánico", "distintivo": "Santiago Oceánico", "servicio": "ACC / OCA", "frecuencia": "124.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "VHF Oceánico (CTL UL302/UL780/UL401)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCIZ / OCA", "lugar": "FIR Isla de Pascua (SCIZ) / OCA", "dependencia": "ACC Oceánico", "distintivo": "Santiago Oceánico", "servicio": "ACC / OCA", "frecuencia": "126.4 MHz", "banda": "VHF", "horario": "H24", "observaciones": "VHF Tráfico SCIR (Juan Fernández)"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCIZ / OCA", "lugar": "FIR Isla de Pascua (SCIZ) / OCA", "dependencia": "ACC Oceánico", "distintivo": "Santiago Oceánico", "servicio": "ACC / OCA", "frecuencia": "6649 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF Oceánico"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCIZ / OCA", "lugar": "FIR Isla de Pascua (SCIZ) / OCA", "dependencia": "ACC Oceánico", "distintivo": "Santiago Oceánico", "servicio": "ACC / OCA", "frecuencia": "10024 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF Oceánico"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "SCIZ / OCA", "lugar": "FIR Isla de Pascua (SCIZ) / OCA", "dependencia": "ACC Oceánico", "distintivo": "Santiago Oceánico", "servicio": "ACC / OCA", "frecuencia": "13300 KHz", "banda": "HF", "horario": "H24", "observaciones": "HF Oceánico"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "NACIONAL", "lugar": "Nacional / SAR", "dependencia": "Todos los Centros", "distintivo": "Emergencia / SAR", "servicio": "EMERG", "frecuencia": "121.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Frecuencia internacional de emergencia"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "NACIONAL", "lugar": "Nacional / SAR", "dependencia": "RCC Iquique/Antofagasta/Santiago/Pto. Montt/Pta. Arenas", "distintivo": "FACH SAR", "servicio": "SAR HF", "frecuencia": "13286 KHz", "banda": "HF", "horario": "O/R", "observaciones": "Misiones SAR previa coordinación AFTN"}, {"categoria": "ACC / FIR / Oceánico / SAR", "oaci": "NACIONAL", "lugar": "Nacional / SAR", "dependencia": "RCC Iquique/Antofagasta/Santiago", "distintivo": "FACH SAR", "servicio": "SAR VHF", "frecuencia": "123.1 MHz", "banda": "VHF", "horario": "O/R", "observaciones": "Escena de búsqueda y salvamento"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAR", "lugar": "Arica / AP Chacalluta", "dependencia": "Arica Aproximación", "distintivo": "Arica Aproximación", "servicio": "APP", "frecuencia": "119.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "TMA Arica"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAR", "lugar": "Arica / AP Chacalluta", "dependencia": "Arica Torre", "distintivo": "Arica Torre", "servicio": "TWR", "frecuencia": "118.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAR", "lugar": "Arica / AP Chacalluta", "dependencia": "Arica Terrestre", "distintivo": "Arica Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "Iquique Radar", "distintivo": "Iquique Radar", "servicio": "APP / RDR", "frecuencia": "122.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "TMA Iquique"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "Iquique Torre", "distintivo": "Iquique Torre", "servicio": "TWR", "frecuencia": "118.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "Iquique Terrestre", "distintivo": "Iquique Terrestre", "servicio": "GNDC", "frecuencia": "121.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCF", "lugar": "Calama / AD El Loa", "dependencia": "Antofagasta Radar", "distintivo": "Antofagasta Radar", "servicio": "APP / RDR", "frecuencia": "134.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "TMA Calama"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCF", "lugar": "Calama / AD El Loa", "dependencia": "Calama Torre", "distintivo": "Calama Torre", "servicio": "TWR", "frecuencia": "118.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCF", "lugar": "Calama / AD El Loa", "dependencia": "Calama Terrestre", "distintivo": "Calama Terrestre", "servicio": "GNDC", "frecuencia": "121.8 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "Antofagasta Radar", "distintivo": "Antofagasta Radar", "servicio": "APP / RDR", "frecuencia": "119.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Primaria TMA Antofagasta"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "Antofagasta Radar", "distintivo": "Antofagasta Radar", "servicio": "APP / RDR", "frecuencia": "120.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Secundaria TMA Antofagasta"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "Antofagasta Torre", "distintivo": "Antofagasta Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "Antofagasta Terrestre", "distintivo": "Antofagasta Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCES", "lugar": "El Salvador / AD Ricardo García P.", "dependencia": "El Salvador Información", "distintivo": "El Salvador Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "IVNO 1200-2100 / VRNO 1100-2000", "observaciones": "Fuera de horario TIBA 127.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "Iquique Radar", "distintivo": "Iquique Radar", "servicio": "APP / RDR", "frecuencia": "120.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Primaria TMA Atacama (SCDRY 128.3 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "Atacama Torre", "distintivo": "Atacama Torre", "servicio": "TWR", "frecuencia": "118.3 MHz", "banda": "VHF", "horario": "IVNO 1230-0130 / VRNO 1130-0030", "observaciones": "Fuera de horario TIBA 118.3 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "Atacama Terrestre", "distintivo": "Atacama Terrestre", "servicio": "GNDC", "frecuencia": "121.6 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "Atacama Radio", "distintivo": "Atacama Radio", "servicio": "G/A/G", "frecuencia": "10024 KHz", "banda": "HF", "horario": "HR SER", "observaciones": "HF"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCLL", "lugar": "Vallenar / AD Vallenar", "dependencia": "Vallenar Información", "distintivo": "Vallenar Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "Fuera de horario TIBA 127.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCSE", "lugar": "La Serena / AD La Florida", "dependencia": "La Serena Radar", "distintivo": "La Serena Radar", "servicio": "APP / RDR", "frecuencia": "135.35 MHz", "banda": "VHF", "horario": "IVNO 1240-0120 / VRNO 1140-0020", "observaciones": "GND – FL175 (ALTN 129.4 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCSE", "lugar": "La Serena / AD La Florida", "dependencia": "La Serena Torre", "distintivo": "La Serena Torre", "servicio": "TWR", "frecuencia": "129.4 MHz", "banda": "VHF", "horario": "IVNO 1240-0120 / VRNO 1140-0020", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCSE", "lugar": "La Serena / AD La Florida", "dependencia": "La Serena Terrestre", "distintivo": "La Serena Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCER", "lugar": "Quintero / AD Quintero (MIL)", "dependencia": "Quintero Torre", "distintivo": "Quintero Torre", "servicio": "TWR (MIL)", "frecuencia": "118.3 MHz", "banda": "VHF", "horario": "HJ", "observaciones": "FACH"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "Viña del Mar Aproximación", "distintivo": "Viña del Mar Aproximación", "servicio": "APP", "frecuencia": "129.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Radio 23 NM VTN VOR/DME"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "Viña del Mar Torre", "distintivo": "Viña del Mar Torre", "servicio": "TWR", "frecuencia": "118.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "Viña del Mar Terrestre", "distintivo": "Viña del Mar Terrestre", "servicio": "GNDC", "frecuencia": "121.85 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRD", "lugar": "Valparaíso / AD Rodelillo", "dependencia": "Valparaíso Información", "distintivo": "Valparaíso Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2230 / VRNO 1130-2330", "observaciones": "Fuera de horario TIBA 126.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPD", "lugar": "Colina / AD Peldehue", "dependencia": "Peldehue Torre", "distintivo": "Peldehue Torre", "servicio": "TWR", "frecuencia": "118.6 MHz", "banda": "VHF", "horario": "IVNO 1245-FCCV / VRNO 1145-2330", "observaciones": "Primaria (Fuera HR TIBA 118.6 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPD", "lugar": "Colina / AD Peldehue", "dependencia": "Peldehue Torre", "distintivo": "Peldehue Torre", "servicio": "TWR", "frecuencia": "118.0 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Secundaria"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPD", "lugar": "Colina / AD Peldehue", "dependencia": "Peldehue Terrestre", "distintivo": "Peldehue Terrestre", "servicio": "GNDC", "frecuencia": "122.0 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago Autorizaciones", "distintivo": "Santiago Autorizaciones", "servicio": "DLVRY", "frecuencia": "136.7 MHz", "banda": "VHF", "horario": "VRNO 0800-0259 / IVNO 0900-0359", "observaciones": "OTHR ATTN GNDC 122.2 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago Torre", "distintivo": "Santiago Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local Primaria"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago Torre", "distintivo": "Santiago Torre", "servicio": "TWR", "frecuencia": "118.35 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local Secundaria"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago Terrestre Este", "distintivo": "Santiago Terrestre Este", "servicio": "GNDC", "frecuencia": "122.2 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Primaria (Secundaria 122.6 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago Terrestre Oeste", "distintivo": "Santiago Terrestre Oeste", "servicio": "GNDC", "frecuencia": "122.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Sector Oeste"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago ATIS", "distintivo": "Santiago ATIS", "servicio": "ATIS", "frecuencia": "132.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Arribos (ARR)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "Santiago ATIS", "distintivo": "Santiago ATIS", "servicio": "ATIS", "frecuencia": "132.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Despegues (DEP)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTB", "lugar": "Santiago / AD Eulogio Sánchez (Tobalaba)", "dependencia": "Tobalaba Torre", "distintivo": "Tobalaba Torre", "servicio": "TWR", "frecuencia": "122.9 MHz", "banda": "VHF", "horario": "IVNO 1230-FCCV / VRNO 1130-FCCV", "observaciones": "Modificada en AMDT 68"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTB", "lugar": "Santiago / AD Eulogio Sánchez (Tobalaba)", "dependencia": "Tobalaba Terrestre", "distintivo": "Tobalaba Terrestre", "servicio": "GNDC", "frecuencia": "118.7 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCBQ", "lugar": "Santiago / AD El Bosque (MIL)", "dependencia": "El Bosque Torre", "distintivo": "El Bosque Torre", "servicio": "TWR (MIL)", "frecuencia": "118.8 MHz", "banda": "VHF", "horario": "IVNO 1130-2030 / VRNO 1030-1930", "observaciones": "FACH (Secundaria 120.1 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCBQ", "lugar": "Santiago / AD El Bosque (MIL)", "dependencia": "El Bosque Terrestre", "distintivo": "El Bosque Terrestre", "servicio": "GNDC (MIL)", "frecuencia": "121.8 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "FACH"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCV", "lugar": "Curacaví / AD Curacaví", "dependencia": "Curacaví Información", "distintivo": "Curacaví Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "SAT (IVNO 1400-2130 / VRNO 1300-2030)", "observaciones": "Resto del tiempo TIBA 127.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCSN", "lugar": "Santo Domingo / AD Santo Domingo", "dependencia": "Santo Domingo Torre", "distintivo": "Santo Domingo Torre", "servicio": "TWR", "frecuencia": "134.6 MHz", "banda": "VHF", "horario": "1200-2300", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCSN", "lugar": "Santo Domingo / AD Santo Domingo", "dependencia": "Santo Domingo Terrestre", "distintivo": "Santo Domingo Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "1200-2300", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRG", "lugar": "Rancagua / AD La Independencia", "dependencia": "Rancagua Torre", "distintivo": "Rancagua Torre", "servicio": "TWR", "frecuencia": "126.65 MHz", "banda": "VHF", "horario": "IVNO 1230-FCCV / VRNO 1130-FCCV", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRG", "lugar": "Rancagua / AD La Independencia", "dependencia": "Rancagua Terrestre", "distintivo": "Rancagua Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIC", "lugar": "Curicó / AD General Freire", "dependencia": "Curicó Información", "distintivo": "Curicó Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-FCCV / VRNO 1130-FCCV", "observaciones": "Información de vuelo"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCH", "lugar": "Chillán / AD Gral. Bernardo O'Higgins", "dependencia": "Chillán Información", "distintivo": "Chillán Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "IVNO 1230-FCCV / VRNO 1130-FCCV", "observaciones": "Información de vuelo"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "Concepción Radar", "distintivo": "Concepción Radar", "servicio": "APP / RDR", "frecuencia": "125.8 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Primaria TMA Concepción (ALTN 129.35 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "Concepción Torre", "distintivo": "Concepción Torre", "servicio": "TWR", "frecuencia": "118.6 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "Concepción Terrestre", "distintivo": "Concepción Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCGE", "lugar": "Los Ángeles / AD María Dolores", "dependencia": "Los Ángeles Información", "distintivo": "Los Ángeles Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-FCCV / VRNO 1130-FCCV", "observaciones": "Información de vuelo"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTC", "lugar": "Padre Las Casas / AD Maquehue (MIL)", "dependencia": "Maquehue Torre", "distintivo": "Maquehue Torre", "servicio": "TWR (MIL)", "frecuencia": "124.4 MHz", "banda": "VHF", "horario": "IVNO 1200-2100 / VRNO 1100-2000", "observaciones": "FACH"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTC", "lugar": "Padre Las Casas / AD Maquehue (MIL)", "dependencia": "Maquehue Terrestre", "distintivo": "Maquehue Terrestre", "servicio": "GNDC (MIL)", "frecuencia": "128.8 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "FACH"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "Temuco Radar", "distintivo": "Temuco Radar", "servicio": "APP / RDR", "frecuencia": "119.2 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Primaria TMA Temuco (SCDRY 128.7 MHz)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "Temuco Torre", "distintivo": "Temuco Torre", "servicio": "TWR", "frecuencia": "118.4 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "Temuco Terrestre", "distintivo": "Temuco Terrestre", "servicio": "GNDC", "frecuencia": "121.6 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "Temuco Aproximación", "distintivo": "Temuco Aproximación", "servicio": "APP", "frecuencia": "118.7 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Aproximación Valdivia"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "Valdivia Torre", "distintivo": "Valdivia Torre", "servicio": "TWR", "frecuencia": "118.3 MHz", "banda": "VHF", "horario": "IVNO 1300-2300 / VRNO 1200-2200", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "Valdivia Terrestre", "distintivo": "Valdivia Terrestre", "servicio": "GNDC", "frecuencia": "121.8 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCJO", "lugar": "Osorno / AD Cañal Bajo", "dependencia": "Osorno Torre", "distintivo": "Osorno Torre", "servicio": "TWR", "frecuencia": "118.9 MHz", "banda": "VHF", "horario": "IVNO 1200-2300 / VRNO 1100-2200", "observaciones": "Fuera de horario irradiar en 118.9 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCJO", "lugar": "Osorno / AD Cañal Bajo", "dependencia": "Osorno Terrestre", "distintivo": "Osorno Terrestre", "servicio": "GNDC", "frecuencia": "121.7 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "Puerto Montt Radar", "distintivo": "Puerto Montt Radar", "servicio": "APP / RDR", "frecuencia": "119.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "TMA Puerto Montt (N 42°45'S)"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "Puerto Montt Torre", "distintivo": "Puerto Montt Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "Puerto Montt Terrestre", "distintivo": "Puerto Montt Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPF", "lugar": "Puerto Montt / AD Marcel Marchant", "dependencia": "La Paloma Torre", "distintivo": "La Paloma Torre", "servicio": "TWR", "frecuencia": "127.3 MHz", "banda": "VHF", "horario": "1130-2300", "observaciones": "Fuera de horario TIBA 127.3 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPF", "lugar": "Puerto Montt / AD Marcel Marchant", "dependencia": "La Paloma Terrestre", "distintivo": "La Paloma Terrestre", "servicio": "GNDC", "frecuencia": "121.85 MHz", "banda": "VHF", "horario": "1130-2300", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPQ", "lugar": "Dalcahue / AD Mocopulli", "dependencia": "Chiloé Torre", "distintivo": "Chiloé Torre", "servicio": "TWR", "frecuencia": "118.4 MHz", "banda": "VHF", "horario": "IVNO 1200-2100 / VRNO 1100-2000", "observaciones": "Fuera de horario TIBA 118.4 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCPQ", "lugar": "Dalcahue / AD Mocopulli", "dependencia": "Chiloé Terrestre", "distintivo": "Chiloé Terrestre", "servicio": "GNDC", "frecuencia": "121.6 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCON", "lugar": "Quellón / AD Quellón", "dependencia": "Quellón Información", "distintivo": "Quellón Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "Fuera de horario TIBA 126.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCTN", "lugar": "Chaitén / AD Nuevo Chaitén", "dependencia": "Chaitén Información", "distintivo": "Chaitén Información", "servicio": "AFIS", "frecuencia": "127.4 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "Información de vuelo"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFT", "lugar": "Futaleufú / AD Futaleufú", "dependencia": "Futaleufú Información", "distintivo": "Futaleufú Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "G/A/G HF 5454 KHz; OTHR TIBA 126.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAP", "lugar": "Palena / AD Alto Palena", "dependencia": "Alto Palena Información", "distintivo": "Alto Palena Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "G/A/G HF 5454 KHz; OTHR TIBA 126.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCMK", "lugar": "Melinka / AD Melinka", "dependencia": "Melinka Información", "distintivo": "Melinka Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "MON-FRI 1130-2130 / SAT 1130-1630", "observaciones": "ATIS 121.6 MHz (2 PTT); OTHR TIBA 127.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCAS", "lugar": "Puerto Aysén / AD Cabo 1° Juan Román", "dependencia": "Aysén Información", "distintivo": "Aysén Información", "servicio": "AFIS", "frecuencia": "127.0 MHz", "banda": "VHF", "horario": "MON-THU 1130-2030 / FRI 1130-1930", "observaciones": "G/A/G HF 5454 KHz; OTHR TIBA 127.0 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCY", "lugar": "Coyhaique / AD Teniente Vidal", "dependencia": "Coyhaique Información", "distintivo": "Coyhaique Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "1030-2300", "observaciones": "G/A/G HF 5454 KHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCBA", "lugar": "Balmaceda / AD Balmaceda", "dependencia": "Balmaceda Radar", "distintivo": "Balmaceda Radar", "servicio": "APP / RDR", "frecuencia": "119.7 MHz", "banda": "VHF", "horario": "1130-2100", "observaciones": "TMA Balmaceda"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCBA", "lugar": "Balmaceda / AD Balmaceda", "dependencia": "Balmaceda Torre", "distintivo": "Balmaceda Torre", "servicio": "TWR", "frecuencia": "118.5 MHz", "banda": "VHF", "horario": "1130-2100", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCBA", "lugar": "Balmaceda / AD Balmaceda", "dependencia": "Balmaceda Terrestre", "distintivo": "Balmaceda Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "1130-2100", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCC", "lugar": "Chile Chico / AD Chile Chico", "dependencia": "Chile Chico Información", "distintivo": "Chile Chico Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "MON-THU 1130-2030 / FRI 1130-1930", "observaciones": "G/A/G HF 5454 KHz; OTHR TIBA 127.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCHR", "lugar": "Cochrane / AD Cochrane", "dependencia": "Cochrane Información", "distintivo": "Cochrane Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "MON-THU 1130-2030 / FRI 1130-1930", "observaciones": "G/A/G HF 5454 KHz; OTHR TIBA 126.7 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCNT", "lugar": "Natales / AD Tte. Julio Gallardo", "dependencia": "Natales Torre", "distintivo": "Natales Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "1100-2245", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCNT", "lugar": "Natales / AD Tte. Julio Gallardo", "dependencia": "Natales Terrestre", "distintivo": "Natales Terrestre", "servicio": "GNDC", "frecuencia": "121.7 MHz", "banda": "VHF", "horario": "1100-2245", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCI", "lugar": "Punta Arenas / AP Pdte. Carlos Ibáñez", "dependencia": "Punta Arenas Torre", "distintivo": "Punta Arenas Torre", "servicio": "TWR", "frecuencia": "118.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCCI", "lugar": "Punta Arenas / AP Pdte. Carlos Ibáñez", "dependencia": "Punta Arenas Terrestre", "distintivo": "Punta Arenas Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCFM", "lugar": "Porvenir / AD Capitán Fuentes M.", "dependencia": "Porvenir Información", "distintivo": "Porvenir Información", "servicio": "AFIS", "frecuencia": "126.7 MHz", "banda": "VHF", "horario": "MON-FRI 1100-2030", "observaciones": "SAT/SUN/HOL O/R"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCGZ", "lugar": "Puerto Williams / AD Guardiamarina Z.", "dependencia": "Williams Torre / APP", "distintivo": "Williams Torre / APP", "servicio": "TWR / APP", "frecuencia": "118.5 MHz", "banda": "VHF", "horario": "MON-THU 1130-2030 / FRI 1130-1930 / SAT 1130-1600", "observaciones": "TMA Puerto Williams"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCGZ", "lugar": "Puerto Williams / AD Guardiamarina Z.", "dependencia": "Williams Terrestre", "distintivo": "Williams Terrestre", "servicio": "GNDC", "frecuencia": "120.9 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "G/A/G HF 6649 KHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRM", "lugar": "Antártica / AD Tte. Rodolfo Marsh", "dependencia": "Marsh Aproximación", "distintivo": "Marsh Aproximación", "servicio": "APP", "frecuencia": "119.7 MHz", "banda": "VHF", "horario": "MON-THU 1100-2000 / FRI 1100-1900", "observaciones": "TMA Isla Rey Jorge"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRM", "lugar": "Antártica / AD Tte. Rodolfo Marsh", "dependencia": "Marsh Torre", "distintivo": "Marsh Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "HR SER", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCRM", "lugar": "Antártica / AD Tte. Rodolfo Marsh", "dependencia": "Marsh Radio", "distintivo": "Marsh Radio", "servicio": "FSS", "frecuencia": "6649 / 10024 KHz", "banda": "HF", "horario": "HR SER", "observaciones": "O/R: 8867 / 17907 KHz; TIBA 129.7 MHz H24"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "Pascua Aproximación", "distintivo": "Pascua Aproximación", "servicio": "APP", "frecuencia": "127.3 MHz", "banda": "VHF", "horario": "VRNO 1400-2200 / IVNO 1500-2300", "observaciones": "Secundaria 118.1 MHz"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "Pascua Torre", "distintivo": "Pascua Torre", "servicio": "TWR", "frecuencia": "118.1 MHz", "banda": "VHF", "horario": "HR ATTN", "observaciones": "Control Local"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "Pascua Terrestre", "distintivo": "Pascua Terrestre", "servicio": "GNDC", "frecuencia": "121.9 MHz", "banda": "VHF", "horario": "HR ATTN", "observaciones": "Control Terrestre"}, {"categoria": "Aeródromo Controlado / AFIS / MIL", "oaci": "SCIR", "lugar": "Juan Fernández / AD Robinson Crusoe", "dependencia": "Robinson Información", "distintivo": "Robinson Información", "servicio": "AFIS", "frecuencia": "127.7 MHz", "banda": "VHF", "horario": "IVNO 1230-2130 / VRNO 1130-2030", "observaciones": "G/A/G HF 10024 KHz"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCVH", "lugar": "Colina / AD La Victoria de Chacabuco", "dependencia": "Colina / AD La Victoria de Chacabuco", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "126.75 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Radiodifusión de información de tránsito en aeródromo"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCKL", "lugar": "Lampa / AD Lipangui", "dependencia": "Lampa / AD Lipangui", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "130.30 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Ultralivianos y experimentales"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCLC", "lugar": "Vitacura / AD Municipal de Vitacura", "dependencia": "Vitacura / AD Municipal de Vitacura", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "133.10 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Vuelo a vela y tránsito local"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCMP", "lugar": "Melipilla / AD Melipilla", "dependencia": "Melipilla / AD Melipilla", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Zonas de instrucción Bravo, Charlie y Alas Rotatorias"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCOS", "lugar": "Talagante / AD Entre Ríos", "dependencia": "Talagante / AD Entre Ríos", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Procedimiento común con AD Grupo Tamarena"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCAD", "lugar": "Talagante / AD Grupo Tamarena", "dependencia": "Talagante / AD Grupo Tamarena", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Procedimiento común con AD Entre Ríos"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCVQ", "lugar": "Vichuquén / AD Cuatro Pantanos", "dependencia": "Vichuquén / AD Cuatro Pantanos", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Tránsito en inmediaciones"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCIM", "lugar": "Lebu / AD Isla Mocha", "dependencia": "Lebu / AD Isla Mocha", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Procedimiento TIBA en aeródromo"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCYB", "lugar": "Yumbel / AD Trilahue", "dependencia": "Yumbel / AD Trilahue", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "118.20 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Operaciones de helicópteros y tránsito"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCVL", "lugar": "Valdivia / AD Las Marías", "dependencia": "Valdivia / AD Las Marías", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA / PCL", "frecuencia": "118.20 / 122.80 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "TIBA 118.2 MHz; activación luces solares emergencia 122.8 MHz (3/5/7 PTT)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCPV", "lugar": "Puerto Varas / AD El Mirador", "dependencia": "Puerto Varas / AD El Mirador", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA", "frecuencia": "122.10 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Radio 1.5 NM centrado en ARP (GND – 2000 FT AMSL)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCCL", "lugar": "Caldera / AD Caldera", "dependencia": "Caldera / AD Caldera", "distintivo": "Tránsito / Pilotos", "servicio": "TIBA / PCL", "frecuencia": "118.20 / 127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "TIBA 118.2 MHz; activación luces portátiles 127.0 MHz"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCHA", "lugar": "Copiapó / AD Chamonate", "dependencia": "Copiapó / AD Chamonate", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "122.80 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Activación luces portátiles de pista (y escucha TIBA)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCOV", "lugar": "Ovalle / AD El Tuqui", "dependencia": "Ovalle / AD El Tuqui", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "122.80 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces solares emergencia (3/5/7 PTT)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCNK", "lugar": "Salamanca / AD Los Pelambres", "dependencia": "Salamanca / AD Los Pelambres", "distintivo": "Tránsito / Pilotos", "servicio": "Privada", "frecuencia": "132.25 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Coordinación de uso con administración del aeródromo"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCVV", "lugar": "La Unión / AD Los Maitenes de Villa Vieja", "dependencia": "La Unión / AD Los Maitenes de Villa Vieja", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "122.80 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia MEDEVAC / catástrofes (3/5/7 PTT)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCPG", "lugar": "Panguipulli / AD Municipal de Panguipulli", "dependencia": "Panguipulli / AD Municipal de Panguipulli", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "122.80 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces solares emergencia (3/5/7 PTT)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCAC", "lugar": "Ancud / AD Pupelde", "dependencia": "Ancud / AD Pupelde", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia (5 PTT encendido / 2 PTT apagado)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCIA", "lugar": "Isla Apiao / AD Isla Apiao", "dependencia": "Isla Apiao / AD Isla Apiao", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia (5 PTT encendido / 2 PTT apagado)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCQX", "lugar": "Queilén / AD Queilén", "dependencia": "Queilén / AD Queilén", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia (5 PTT encendido / 2 PTT apagado)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCQW", "lugar": "Quemchi / AD Quemchi", "dependencia": "Quemchi / AD Quemchi", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia (5 PTT encendido / 2 PTT apagado)"}, {"categoria": "No Controlado (TIBA / PCL / Privada)", "oaci": "SCAH", "lugar": "Quinchao / AD Tolquién", "dependencia": "Quinchao / AD Tolquién", "distintivo": "Tránsito / Pilotos", "servicio": "PCL", "frecuencia": "127.00 MHz", "banda": "VHF", "horario": "HJ / H24 según AIP", "observaciones": "Luces emergencia (5 PTT encendido / 2 PTT apagado)"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCAR", "lugar": "Arica / AP Chacalluta", "dependencia": "VOR/DME ARI", "distintivo": "ARI", "servicio": "VOR/DME", "frecuencia": "116.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: ARI | Canal: CH 112X | Coord: 18°22'10\"S 70°20'47\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "VOR/DME IQQ", "distintivo": "IQQ", "servicio": "VOR/DME", "frecuencia": "113.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IQQ | Canal: CH 80X | Coord: 20°34'15\"S 70°10'59\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "ILS/LOC (RWY 19) IIQQ", "distintivo": "IIQQ", "servicio": "ILS/LOC (RWY 19)", "frecuencia": "109.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IIQQ | Coord: 20°33'11\"S 70°10'56\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCDA", "lugar": "Iquique / AP Diego Aracena", "dependencia": "ILS/GP-DME (RWY 19)", "distintivo": "—", "servicio": "ILS/GP-DME (RWY 19)", "frecuencia": "333.8 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 36X | Coord: 20°31'22\"S 70°10'46\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCCF", "lugar": "Calama / AD El Loa", "dependencia": "VOR/DME LOA", "distintivo": "LOA", "servicio": "VOR/DME", "frecuencia": "113.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: LOA | Canal: CH 82X | Coord: 22°30'07\"S 68°52'32\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "VOR/DME FAG", "distintivo": "FAG", "servicio": "VOR/DME", "frecuencia": "114.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: FAG | Canal: CH 96X | Coord: 23°28'01\"S 70°26'52\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "ILS/LOC (RWY 01) IFAG", "distintivo": "IFAG", "servicio": "ILS/LOC (RWY 01)", "frecuencia": "110.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IFAG | Coord: 23°25'48\"S 70°26'36\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCFA", "lugar": "Antofagasta / AP Andrés Sabella", "dependencia": "ILS/GP (RWY 01)", "distintivo": "—", "servicio": "ILS/GP (RWY 01)", "frecuencia": "334.4 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 38X | Coord: 23°27'19\"S 70°26'51\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "VOR/DME DAT", "distintivo": "DAT", "servicio": "VOR/DME", "frecuencia": "117.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: DAT | Canal: CH 118X | Coord: 27°16'46\"S 70°46'39\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "ILS/LOC IDAT", "distintivo": "IDAT", "servicio": "ILS/LOC", "frecuencia": "110.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IDAT | Coord: 27°16'29\"S 70°46'41\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCAT", "lugar": "Caldera / AD Desierto de Atacama", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "334.4 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 38X | Coord: 27°15'14\"S 70°46'42\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCSE", "lugar": "La Serena / AD La Florida", "dependencia": "TVOR/DME SER", "distintivo": "SER", "servicio": "TVOR/DME", "frecuencia": "116.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: SER | Canal: CH 112X | Coord: 29°54'56\"S 71°11'49\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "En Ruta", "lugar": "Tongoy (En Ruta)", "dependencia": "VOR/DME TOY", "distintivo": "TOY", "servicio": "VOR/DME", "frecuencia": "115.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: TOY | Canal: CH 102X | Coord: 30°16'35\"S 71°28'25\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "En Ruta", "lugar": "Ventanas (En Ruta)", "dependencia": "DVOR/DME VTN", "distintivo": "VTN", "servicio": "DVOR/DME", "frecuencia": "113.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: VTN | Canal: CH 80X | Coord: 32°44'19\"S 71°29'46\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "En Ruta", "lugar": "Tabón (En Ruta)", "dependencia": "DVOR/DME TBN", "distintivo": "TBN", "servicio": "DVOR/DME", "frecuencia": "113.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: TBN | Canal: CH 86X | Coord: 32°55'06\"S 70°50'14\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "VOR/DME VDM", "distintivo": "VDM", "servicio": "VOR/DME", "frecuencia": "114.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: VDM | Canal: CH 96X | Coord: 32°56'43\"S 71°28'26\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "ILS/LOC/DME IVDM", "distintivo": "IVDM", "servicio": "ILS/LOC/DME", "frecuencia": "110.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IVDM | Canal: CH 44X | Coord: 32°56'39\"S 71°28'13\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "330.2 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 44X | Coord: 32°57'12\"S 71°28'58\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "ILS/MM", "distintivo": "—", "servicio": "ILS/MM", "frecuencia": "75.0 MHz", "banda": "VHF", "horario": "H24", "observaciones": "Coord: 32°57'37\"S 71°29'42\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVM", "lugar": "Viña del Mar / AD Viña del Mar", "dependencia": "Localizador / L SAL", "distintivo": "SAL", "servicio": "Localizador / L", "frecuencia": "390 KHz", "banda": "LF", "horario": "H24", "observaciones": "ID: SAL | Coord: 32°59'12\"S 71°32'09\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "DVOR/DME (RWY 17L/35R) AMB", "distintivo": "AMB", "servicio": "DVOR/DME (RWY 17L/35R)", "frecuencia": "116.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: AMB | Canal: CH 108X | Coord: 33°25'11\"S 70°47'04\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "ILS/LOC (RWY 17L) IUEL", "distintivo": "IUEL", "servicio": "ILS/LOC (RWY 17L)", "frecuencia": "110.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IUEL | Coord: 33°24'41\"S 70°47'05\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "ILS/GP-DME (RWY 17L)", "distintivo": "—", "servicio": "ILS/GP-DME (RWY 17L)", "frecuencia": "335.0 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 40X | Coord: 33°22'44\"S 70°47'06\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "DVOR/DME (RWY 17R/35L) PDH", "distintivo": "PDH", "servicio": "DVOR/DME (RWY 17R/35L)", "frecuencia": "117.2 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: PDH | Canal: CH 119X | Coord: 33°24'53\"S 70°48'05\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "ILS/LOC (RWY 17R) IMER", "distintivo": "IMER", "servicio": "ILS/LOC (RWY 17R)", "frecuencia": "111.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IMER | Coord: 33°24'29\"S 70°48'06\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCEL", "lugar": "Santiago / AP Arturo Merino Benítez", "dependencia": "ILS/GP-DME (RWY 17R)", "distintivo": "—", "servicio": "ILS/GP-DME (RWY 17R)", "frecuencia": "331.7 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 48X | Coord: 33°22'28\"S 70°48'17\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCBQ", "lugar": "Santiago / AD El Bosque (MIL)", "dependencia": "VOR/DME BQE", "distintivo": "BQE", "servicio": "VOR/DME", "frecuencia": "117.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: BQE | Canal: CH 122X | Coord: 33°33'50\"S 70°41'27\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCSN", "lugar": "Santo Domingo / AD Santo Domingo", "dependencia": "DVOR/DME DGO", "distintivo": "DGO", "servicio": "DVOR/DME", "frecuencia": "112.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: DGO | Canal: CH 70X | Coord: 33°39'26\"S 71°36'52\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCSN", "lugar": "Santo Domingo / AD Santo Domingo", "dependencia": "ILS/LOC ISNO", "distintivo": "ISNO", "servicio": "ILS/LOC", "frecuencia": "109.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: ISNO | Coord: 33°39'35\"S 71°37'16\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCSN", "lugar": "Santo Domingo / AD Santo Domingo", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "333.8 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 36X | Coord: 33°39'21\"S 71°36'47\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIC", "lugar": "Curicó / AD General Freire", "dependencia": "VOR/DME ICO", "distintivo": "ICO", "servicio": "VOR/DME", "frecuencia": "114.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: ICO | Canal: CH 94X | Coord: 34°58'04\"S 71°12'57\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCCH", "lugar": "Chillán / AD Gral. B. O'Higgins", "dependencia": "VOR/DME CHI", "distintivo": "CHI", "servicio": "VOR/DME", "frecuencia": "115.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: CHI | Canal: CH 106X | Coord: 36°35'11\"S 72°01'58\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "VOR/DME CAR", "distintivo": "CAR", "servicio": "VOR/DME", "frecuencia": "114.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: CAR | Canal: CH 90X | Coord: 36°45'20\"S 73°03'11\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "ILS/LOC (RWY 02) ICEP", "distintivo": "ICEP", "servicio": "ILS/LOC (RWY 02)", "frecuencia": "109.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: ICEP | Canal: CH 36X | Coord: 36°45'30\"S 73°03'17\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIE", "lugar": "Concepción / AD Carriel Sur", "dependencia": "ILS/GP (RWY 02)", "distintivo": "—", "servicio": "ILS/GP (RWY 02)", "frecuencia": "333.8 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 36X | Coord: 36°46'43.5\"S 73°04'06.4\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCGE", "lugar": "Los Ángeles / AD María Dolores", "dependencia": "VOR/DME MAD", "distintivo": "MAD", "servicio": "VOR/DME", "frecuencia": "116.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: MAD | Canal: CH 110X | Coord: 37°24'24\"S 72°25'29\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "VOR/DME NIA", "distintivo": "NIA", "servicio": "VOR/DME", "frecuencia": "114.0 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: NIA | Canal: CH 87X | Coord: 38°54'22\"S 72°38'38\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "ILS/LOC INIA", "distintivo": "INIA", "servicio": "ILS/LOC", "frecuencia": "110.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: INIA | Coord: 38°54'46\"S 72°38'47\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCQP", "lugar": "Freire / AD La Araucanía", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "335.0 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 40X | Coord: 38°55'59\"S 72°39'21\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "DVOR/DME VLD", "distintivo": "VLD", "servicio": "DVOR/DME", "frecuencia": "114.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: VLD | Canal: CH 92X | Coord: 39°40'16\"S 73°05'08\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "ILS/LOC IVLD", "distintivo": "IVLD", "servicio": "ILS/LOC", "frecuencia": "110.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IVLD | Coord: 39°38'17\"S 73°05'12\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCVD", "lugar": "Valdivia / AD Pichoy", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "329.6 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 42X | Coord: 39°39'24\"S 73°05'15\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCJO", "lugar": "Osorno / AD Cañal Bajo", "dependencia": "VOR/DME OSO", "distintivo": "OSO", "servicio": "VOR/DME", "frecuencia": "112.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: OSO | Canal: CH 72X | Coord: 40°37'07\"S 73°03'14\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "VOR/DME MON", "distintivo": "MON", "servicio": "VOR/DME", "frecuencia": "115.7 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: MON | Canal: CH 104X | Coord: 41°25'45\"S 73°05'31\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "ILS/LOC IMON", "distintivo": "IMON", "servicio": "ILS/LOC", "frecuencia": "110.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IMON | Coord: 41°25'33\"S 73°05'37\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCTE", "lugar": "Puerto Montt / AP El Tepual", "dependencia": "ILS/GP-DME", "distintivo": "—", "servicio": "ILS/GP-DME", "frecuencia": "334.4 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 38X | Coord: 41°26'51\"S 73°05'45\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCPQ", "lugar": "Dalcahue / AD Mocopulli", "dependencia": "VOR/DME MPI", "distintivo": "MPI", "servicio": "VOR/DME", "frecuencia": "113.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: MPI | Canal: CH 80X | Coord: 42°20'32\"S 73°42'49\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCPQ", "lugar": "Dalcahue / AD Mocopulli", "dependencia": "ILS/LOC IMCI", "distintivo": "IMCI", "servicio": "ILS/LOC", "frecuencia": "109.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IMCI | Coord: 42°19'44\"S 73°42'52\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCPQ", "lugar": "Dalcahue / AD Mocopulli", "dependencia": "ILS/GP", "distintivo": "—", "servicio": "ILS/GP", "frecuencia": "333.8 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 36X | Coord: 42°20'48\"S 73°42'53\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCTN", "lugar": "Chaitén / AD Nuevo Chaitén", "dependencia": "VOR/DME TEN", "distintivo": "TEN", "servicio": "VOR/DME", "frecuencia": "112.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: TEN | Canal: CH 70X | Coord: 42°47'25\"S 72°50'14\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCBA", "lugar": "Balmaceda / AD Balmaceda", "dependencia": "VOR/DME BAL", "distintivo": "BAL", "servicio": "VOR/DME", "frecuencia": "115.5 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: BAL | Canal: CH 102X | Coord: 45°54'47\"S 71°42'45\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCNT", "lugar": "Natales / AD Tte. Julio Gallardo", "dependencia": "VOR/DME PNT", "distintivo": "PNT", "servicio": "VOR/DME", "frecuencia": "115.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: PNT | Canal: CH 106X | Coord: 51°44'06\"S 72°26'53\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCCI", "lugar": "Punta Arenas / AP Pdte. Carlos Ibáñez", "dependencia": "DVOR/DME NAS", "distintivo": "NAS", "servicio": "DVOR/DME", "frecuencia": "114.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: NAS | Canal: CH 88X | Coord: 53°00'15\"S 70°51'19\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCCI", "lugar": "Punta Arenas / AP Pdte. Carlos Ibáñez", "dependencia": "ILS/LOC INAS", "distintivo": "INAS", "servicio": "ILS/LOC", "frecuencia": "109.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: INAS | Coord: 53°00'04\"S 70°52'48\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCCI", "lugar": "Punta Arenas / AP Pdte. Carlos Ibáñez", "dependencia": "ILS/GP-DME", "distintivo": "—", "servicio": "ILS/GP-DME", "frecuencia": "333.8 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 36X | Coord: 52°59'58\"S 70°50'17\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCGZ", "lugar": "Puerto Williams / AD Guardiamarina Z.", "dependencia": "DVOR/DME PWL", "distintivo": "PWL", "servicio": "DVOR/DME", "frecuencia": "114.9 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: PWL | Canal: CH 96X | Coord: 54°55'46\"S 67°37'16\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCRM", "lugar": "Antártica / AD Tte. Rodolfo Marsh", "dependencia": "VOR/DME IRJ", "distintivo": "IRJ", "servicio": "VOR/DME", "frecuencia": "113.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IRJ | Canal: CH 80X | Coord: 62°11'27\"S 58°58'57\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "VOR/DME IPA", "distintivo": "IPA", "servicio": "VOR/DME", "frecuencia": "117.1 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IPA | Canal: CH 118X | Coord: 27°09'50\"S 109°24'21\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "ILS/LOC IIPA", "distintivo": "IIPA", "servicio": "ILS/LOC", "frecuencia": "110.3 MHz", "banda": "VHF", "horario": "H24", "observaciones": "ID: IIPA | Coord: 27°10'04\"S 109°25'01\"W"}, {"categoria": "Radioayudas (VOR / ILS / DME)", "oaci": "SCIP", "lugar": "Isla de Pascua / AP Mataveri", "dependencia": "ILS/GP-DME", "distintivo": "—", "servicio": "ILS/GP-DME", "frecuencia": "335.0 MHz", "banda": "UHF", "horario": "H24", "observaciones": "Canal: CH 40X | Coord: 27°09'32\"S 109°25'59\"W"}];
+
+  const searchInput = document.getElementById('searchInput');
+  const oaciSelect = document.getElementById('oaciSelect');
+  const categorySelect = document.getElementById('categorySelect');
+  const serviceSelect = document.getElementById('serviceSelect');
+  const clearBtn = document.getElementById('clearBtn');
+  const cardsContainer = document.getElementById('cardsContainer');
+  const tableContainer = document.getElementById('tableContainer');
+  const tableBody = document.getElementById('tableBody');
+  const resultCount = document.getElementById('resultCount');
+  const emptyState = document.getElementById('emptyState');
+  const btnCards = document.getElementById('btnCards');
+  const btnTable = document.getElementById('btnTable');
+  const chips = document.querySelectorAll('.chip');
+
+  function populateOaciDropdown() {
+    const map = new Map();
+    FREQ_DATA.forEach(item => {
+      if (item.oaci && item.oaci !== 'En Ruta' && item.oaci !== 'NACIONAL') {
+        if (!map.has(item.oaci)) {
+          map.set(item.oaci, item.lugar);
+        }
+      }
+    });
+    const sorted = Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    sorted.forEach(([oaci, lugar]) => {
+      const opt = document.createElement('option');
+      opt.value = oaci;
+      opt.textContent = `${oaci} — ${lugar}`;
+      oaciSelect.appendChild(opt);
+    });
+  }
+
+  function normalize(str) {
+    return (str || '').toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function getServiceBadgeClass(srv) {
+    const s = srv.toUpperCase();
+    if (s.includes('TWR')) return 'twr';
+    if (s.includes('APP') || s.includes('RDR') || s.includes('ACC')) return 'app';
+    if (s.includes('AFIS')) return 'afis';
+    if (s.includes('TIBA') || s.includes('PCL')) return 'tiba';
+    if (s.includes('EMERG') || s.includes('SAR')) return 'emerg';
+    return '';
+  }
+
+  function copyText(text, btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerHTML;
+        btn.innerHTML = 'Copiado ✓';
+        setTimeout(() => { btn.innerHTML = original; }, 1200);
+      });
+    }
+  }
+
+  function render() {
+    const q = normalize(searchInput.value.trim());
+    const selectedOaci = oaciSelect.value;
+    const selectedCat = categorySelect.value;
+    const selectedSrv = serviceSelect.value.toUpperCase();
+
+    const filtered = FREQ_DATA.filter(item => {
+      if (selectedOaci && item.oaci !== selectedOaci) return false;
+      if (selectedCat && item.categoria !== selectedCat) return false;
+      if (selectedSrv) {
+        const srvUpper = item.servicio.toUpperCase();
+        if (selectedSrv === 'TIBA') {
+          if (!srvUpper.includes('TIBA') && !srvUpper.includes('PCL')) return false;
+        } else if (selectedSrv === 'ACC') {
+          if (!srvUpper.includes('ACC') && !srvUpper.includes('FIS') && !srvUpper.includes('FSS')) return false;
+        } else {
+          if (!srvUpper.includes(selectedSrv)) return false;
+        }
+      }
+      if (q) {
+        const haystack = normalize(`${item.oaci} ${item.lugar} ${item.dependencia} ${item.distintivo} ${item.servicio} ${item.frecuencia} ${item.observaciones}`);
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+
+    resultCount.textContent = filtered.length;
+
+    chips.forEach(c => {
+      c.classList.toggle('active', c.dataset.oaci === selectedOaci && selectedOaci !== '');
+    });
+
+    if (filtered.length === 0) {
+      cardsContainer.innerHTML = '';
+      tableBody.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    cardsContainer.innerHTML = filtered.map(item => `
+      <div class="freq-card">
+        <div>
+          <div class="card-top">
+            <span class="oaci-badge">${item.oaci}</span>
+            <span class="service-badge ${getServiceBadgeClass(item.servicio)}">${item.servicio}</span>
+          </div>
+          <div class="card-title">${item.lugar}</div>
+          <div class="card-subtitle">${item.dependencia}</div>
+        </div>
+
+        <div class="freq-display">
+          <span class="freq-value">${item.frecuencia}</span>
+          <button class="copy-btn" onclick="copyText('${item.frecuencia}', this)">Copiar</button>
+        </div>
+
+        <div class="card-meta">
+          <span><strong>Horario (UTC):</strong> ${item.horario}</span>
+          ${item.observaciones ? `<span><strong>Obs:</strong> ${item.observaciones}</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    tableBody.innerHTML = filtered.map(item => `
+      <tr>
+        <td><span class="oaci-badge">${item.oaci}</span></td>
+        <td><strong>${item.lugar}</strong></td>
+        <td>${item.dependencia}</td>
+        <td><span class="service-badge ${getServiceBadgeClass(item.servicio)}">${item.servicio}</span></td>
+        <td class="td-freq">${item.frecuencia}</td>
+        <td>${item.horario}</td>
+        <td style="color: var(--text-secondary);">${item.observaciones || '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  searchInput.addEventListener('input', render);
+  oaciSelect.addEventListener('change', render);
+  categorySelect.addEventListener('change', render);
+  serviceSelect.addEventListener('change', render);
+
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    oaciSelect.value = '';
+    categorySelect.value = '';
+    serviceSelect.value = '';
+    render();
+  });
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const oaci = chip.dataset.oaci;
+      if (oaciSelect.value === oaci) {
+        oaciSelect.value = '';
+      } else {
+        oaciSelect.value = oaci;
+      }
+      render();
+    });
+  });
+
+  btnCards.addEventListener('click', () => {
+    btnCards.classList.add('active');
+    btnTable.classList.remove('active');
+    cardsContainer.style.display = 'grid';
+    tableContainer.style.display = 'none';
+  });
+
+  btnTable.addEventListener('click', () => {
+    btnTable.classList.add('active');
+    btnCards.classList.remove('active');
+    cardsContainer.style.display = 'none';
+    tableContainer.style.display = 'block';
+  });
+
+  populateOaciDropdown();
+  render();
+</script>
+</body>
+</html>
