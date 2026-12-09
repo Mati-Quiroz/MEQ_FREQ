@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v5-efb-pro';
+const CACHE_NAME = 'meq-freq-v6-nav-visual-vac';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

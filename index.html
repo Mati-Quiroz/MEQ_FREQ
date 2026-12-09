@@ -1544,6 +1544,9 @@
     <button class="nav-tab" data-view="view-flight">
       ✈️ Mi Vuelo (Tramo) <span class="nav-badge" id="routeBadge">0</span>
     </button>
+    <button class="nav-tab" data-view="view-vac">
+      🗺️ Navegación Visual (VAC / TMA) <span class="nav-badge">ENR 7</span>
+    </button>
     <button class="nav-tab" data-view="view-tools">
       🧭 Herramientas de Cabina (Viento / TL / Conversor)
     </button>
@@ -1715,6 +1718,74 @@
     </section>
 
     <div id="routeSequenceContainer" class="route-sequence"></div>
+  </div>
+
+
+  <!-- ========================================================================
+       VIEW 4: ASISTENTE DE NAVEGACIÓN VISUAL (CORREDORES VAC / AIP ENR 7)
+       ======================================================================== -->
+  <div class="app-view" id="view-vac">
+    <section class="filter-panel">
+      <div style="margin-bottom: 0.85rem; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h2 style="font-size: 1.02rem; font-weight: 700; color: var(--text-primary);">Asistente de Navegación Visual — Corredores VAC (TMA Santiago)</h2>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Selecciona origen y destino o corredor para obtener la secuencia oficial de puntos de notificación visual, altitudes obligatorias, frecuencias y formato FPL (AIP Vol. I ENR 7).</p>
+        </div>
+        <span class="aip-ref-tag">AIP ENR 7.1 – 7.23 (AMDT 68)</span>
+      </div>
+
+      <div class="filter-grid" style="grid-template-columns: 1.2fr 1.4fr 1.6fr auto;">
+        <div class="field-group">
+          <label for="vacOriginSelect">Punto A — Origen / Sector</label>
+          <select id="vacOriginSelect">
+            <option value="">Todos los orígenes...</option>
+            <option value="SCTB">SCTB — Tobalaba (Eulogio Sánchez)</option>
+            <option value="SCLC">SCLC — Vitacura</option>
+            <option value="SCVQ">SCVQ / SCMP — Vichuquén / Melipilla / SW</option>
+            <option value="SCCV">SCCV / SCSN — Curacaví / Sto. Domingo / Weste</option>
+            <option value="NORTE">Sector Norte / Chacabuco (Cruce N-S)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="vacDestSelect">Punto B — Destino / Corredor</label>
+          <select id="vacDestSelect">
+            <option value="">Todos los destinos...</option>
+            <option value="SCTB">SCTB — Tobalaba (Llegada)</option>
+            <option value="SCLC">SCLC — Vitacura (Llegada)</option>
+            <option value="SUR">Sector Sur Baja (Río Maipo / Angostura / SCRG)</option>
+            <option value="SUR-OHIGGINS">Sector Sur Baja (Vía Parque O'Higgins)</option>
+            <option value="SUR-ALTA">Sector Sur Alta (9.500 ft / Rancagua / Sur)</option>
+            <option value="SCMP-SCVQ">Sector Suroeste (Melipilla / Rapel / Vichuquén)</option>
+            <option value="NORTE-BAJA">Sector Norte Baja (Chacabuco / Peldehue / SCVH)</option>
+            <option value="NORTE-ALTA">Sector Norte Alta (FL105 / San Felipe / Norte)</option>
+            <option value="SCVM-POLPAICO">Corredor Polpaico (Viña del Mar / Quintero)</option>
+            <option value="SCSN-CURACAVI">Corredor Padre Hurtado (Curacaví / Sto. Domingo)</option>
+            <option value="SUR-CRUCE">Cruce Ciudad de Santiago (Norte → Sur)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="vacSearchInput">Buscar Punto Visual o Referencia</label>
+          <input type="text" id="vacSearchInput" placeholder="Ej: Vizcachas, Calán, Trebal, Tórtolas, Lonquén..." autocomplete="off" />
+        </div>
+
+        <button class="btn-clear" id="clearVacBtn">Mostrar Todas</button>
+      </div>
+
+      <div class="quick-chips-wrapper">
+        <span class="quick-chips-label">Rutas Frecuentes:</span>
+        <button class="chip vac-chip" data-route="SCTB-SUR-BAJA-MAIPO">SCTB → Sur Baja (Maipo)</button>
+        <button class="chip vac-chip" data-route="SCTB-SW-MELIPILLA-VICHUQUEN">SCTB → Melipilla / Vichuquén</button>
+        <button class="chip vac-chip" data-route="SCTB-OESTE-PADRE-HURTADO">SCTB → Curacaví / Sto. Domingo</button>
+        <button class="chip vac-chip" data-route="SCTB-OESTE-VINA-POLPAICO">SCTB → Viña (Polpaico)</button>
+        <button class="chip vac-chip" data-route="SCTB-NORTE-BAJA">SCTB → Chacabuco / Norte</button>
+        <button class="chip vac-chip" data-route="VICHUQUEN-MELIPILLA-SCTB">SW / Melipilla → SCTB</button>
+        <button class="chip vac-chip" data-route="OESTE-PADRE-HURTADO-SCTB">Weste (Trebal) → SCTB</button>
+      </div>
+    </section>
+
+    <div id="vacResultsContainer" class="route-sequence"></div>
   </div>
 
   <!-- ========================================================================
@@ -2171,7 +2242,7 @@
   // Day (Default) / Night Mode Persistence
   function setTheme(mode) {
     document.documentElement.setAttribute('data-theme', mode);
-    localStorage.setItem('meq_freq_theme_v5', mode);
+    localStorage.setItem('meq_freq_theme_v6', mode);
     document.getElementById('btnDay').classList.toggle('active', mode === 'day');
     document.getElementById('btnNight').classList.toggle('active', mode === 'night');
     const metaTheme = document.getElementById('metaThemeColor');
@@ -2181,7 +2252,7 @@
   }
 
   (function initTheme() {
-    const savedTheme = localStorage.getItem('meq_freq_theme_v5') || 'day';
+    const savedTheme = localStorage.getItem('meq_freq_theme_v6') || 'day';
     setTheme(savedTheme);
   })();
 
@@ -2500,7 +2571,7 @@
       dest: routeDest.value,
       altn: routeAltn.value
     };
-    localStorage.setItem('meq_freq_route_v5', JSON.stringify(state));
+    localStorage.setItem('meq_freq_route_v6', JSON.stringify(state));
 
     const legs = [];
     if (state.origin) legs.push({ role: '1. SALIDA (DEP)', type: 'origin', code: state.origin });
@@ -2725,12 +2796,140 @@
     tableContainer.style.display = 'block';
   });
 
+
+  // ==========================================================================
+  // VISUAL NAVIGATION ENGINE (VAC / TMA SANTIAGO AIP ENR 7)
+  // ==========================================================================
+  const VAC_ROUTES = [{"id": "SCTB-SUR-BAJA-MAIPO", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SUR", "destName": "Sector Sur Baja (Angostura / Rancagua / SCRG)", "destCodes": ["SCRG", "SCSD", "SCRO", "SCTL"], "altitudeMode": "Baja (Bajo TMA / 4.000 ft)", "aipRef": "AIP Vol. I ENR 7.1 A.1.a", "fplCasilla15": "DCT QUEBRADA MACUL DCT LAS CABRAS DCT PUENTE MAIPO DCT ANGOSTURA", "fplCasilla18": "RMK/SALIDA VISUAL SUR BAJA VIA RIO MAIPO ENR 7.1", "summary": "Salida visual hacia el Sur manteniendo 4.000 ft AMSL por Carretera Acceso Sur, ribera norte Río Maipo y 0,5 NM al Oeste de Ruta 5 Sur hasta Angostura.", "legs": [{"wp": "DEP RWY 19 SCTB → Cuadra Weste Quebrada de Macul", "alt": "En ascenso hacia 4.000 ft AMSL", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Mantener separación respecto a tráficos en circuito y zonas restringidas al Este."}, {"wp": "Ladera Este Cerro Las Cabras (Carretera Acceso Sur)", "alt": "4.000 ft AMSL", "freq": "Cambiar a 122.4 / 123.8 MHz (Santiago Info)", "note": "Punto de notificación y transferencia de comunicaciones desde Tobalaba TWR."}, {"wp": "Ribera Norte Río Maipo → Puente Ruta 5 Sur", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Evitar ingreso no autorizado a CTR El Bosque (SCBQ) y zonas SC-R."}, {"wp": "0,5 NM Weste Ruta 5 Sur → Angostura", "alt": "4.000 ft AMSL (luego según FPL)", "freq": "122.4 / 123.8 MHz → 127.5 MHz (Stgo Radio Sur)", "note": "Pasado Angostura continuar según Plan de Vuelo (ej. SCRG TWR 126.65 MHz)."}], "warnings": "No exceder 4.000 ft AMSL bajo TMA Santiago sin autorización radar. Precaución tránsito en sentido opuesto (llegadas por el Este de Ruta 5 Sur a 4.500 ft)."}, {"id": "SCTB-SUR-BAJA-OHIGGINS", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SUR-OHIGGINS", "destName": "Sector Sur Baja Vía Parque O'Higgins (Angostura / SCRG)", "destCodes": ["SCRG", "SCSD"], "altitudeMode": "Baja (Vía Parque O'Higgins / 4.000 ft)", "aipRef": "AIP Vol. I ENR 7.1 A.1.b", "fplCasilla15": "DCT ESTADIO NACIONAL DCT PARQUE OHIGGINS DCT CERRILLOS DCT CHENA DCT PUENTE MAIPO DCT ANGOSTURA", "fplCasilla18": "RMK/SALIDA VISUAL SUR BAJA VIA PARQUE OHIGGINS ENR 7.1", "summary": "Salida urbana hacia el Sur cruzando al Sur de Estadio Nacional y Parque O'Higgins, costado Este ex Cerrillos, ladera Este Cerro Chena y Puente Río Maipo.", "legs": [{"wp": "DEP RWY 19 SCTB → 2.600 ft AMSL", "alt": "2.600 ft AMSL (en eje RWY)", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Alcanzar 2.600 ft AMSL antes de iniciar viraje a la derecha."}, {"wp": "Costado Sur Estadio Nacional → Costado Sur Parque O'Higgins", "alt": "Ascenso a 4.000 ft AMSL", "freq": "122.9 MHz → 122.4 / 123.8 MHz (Santiago Info)", "note": "Transferencia a Santiago Información en Estadio Nacional."}, {"wp": "Costado Este Parque Bicentenario (ex Cerrillos) → Ladera Este C° Chena", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Mantener al Oeste de CTR El Bosque (SCBQ 118.8 MHz)."}, {"wp": "Puente Río Maipo → 0,5 NM Weste Ruta 5 Sur → Angostura", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz", "note": "Continuar según FPL tras cruzar Angostura."}], "warnings": "Precaución tránsito en circuito de SCBQ (El Bosque) y cruce de corredores Este-Oeste (Padre Hurtado)."}, {"id": "SCTB-SUR-ALTA", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SUR-ALTA", "destName": "Sector Sur Alta (Rancagua / Curicó / Talca / Sur)", "destCodes": ["SCRG", "SCIC", "SCTL", "SCCH", "SCIE"], "altitudeMode": "Alta (9.500 ft AMSL)", "aipRef": "AIP Vol. I ENR 7.1 A.2", "fplCasilla15": "DCT LAS CABRAS DCT RIO MAIPO DCT RIO CACHAPOAL", "fplCasilla18": "RMK/SALIDA VISUAL SUR ALTA 9500 FT ENR 7.1", "summary": "Ascenso directo a 9.500 ft AMSL vía ladera Este Cerro Las Cabras (o ladera Oeste Cerro Los Ratones con ATC) cruzando Río Maipo y Río Cachapoal a 9.500 ft.", "legs": [{"wp": "DEP RWY 19 → Cuadra Weste Quebrada Macul → Ladera Este C° Las Cabras", "alt": "Ascenso hacia 9.500 ft AMSL", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Si no alcanza 9.500 ft antes de C° Las Cabras, realizar hipódromo 1 NM al Norte con virajes izquierda."}, {"wp": "Ladera Este C° Las Cabras → Cruce Río Maipo", "alt": "9.500 ft AMSL", "freq": "121.1 MHz (Santiago Radar) o 122.4 / 123.8 MHz", "note": "Coordinar con ATC si procede vía ladera Oeste Cerro Los Ratones."}, {"wp": "Río Maipo → Cruce Río Cachapoal", "alt": "Mantener 9.500 ft AMSL", "freq": "121.1 MHz (Santiago Radar) / 127.5 MHz", "note": "Posterior a Río Cachapoal continuar según nivel de crucero VFR del FPL."}], "warnings": "No ingresar a zonas restringidas SC-R8, SC-R21 o SC-R58 sin autorización explícita de Santiago Radar (121.1 MHz)."}, {"id": "SCTB-SW-MELIPILLA-VICHUQUEN", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SCMP-SCVQ", "destName": "Melipilla (SCMP) / Lago Rapel / Vichuquén (SCVQ / SCPM)", "destCodes": ["SCMP", "SCVQ", "SCPM", "SCSO", "SCGL", "SCMZ"], "altitudeMode": "Baja / Ruta SW (4.000 - 5.500 ft)", "aipRef": "AIP Vol. I ENR 7.1 A.3 & ENR 7.16 A", "fplCasilla15": "DCT LAS CABRAS DCT PUENTE MAIPO DCT LONQUEN DCT SCMP DCT BOYERUCA DCT SCVQ", "fplCasilla18": "RMK/SALIDA VISUAL SW VIA RIO MAIPO ENR 7.1 / ENR 7.16", "summary": "Corredor visual Suroeste siguiendo ribera Norte del Río Maipo hasta Cerro Lonquén y Melipilla (4.000/5.500 ft), luego rumbo 209° hacia Laguna Boyeruca y Vichuquén.", "legs": [{"wp": "DEP RWY 19 SCTB → Ladera Este C° Las Cabras → Puente Río Maipo", "alt": "4.000 ft AMSL", "freq": "122.9 MHz → 122.4 / 123.8 MHz (Santiago Info)", "note": "También puede efectuarse vía Parque O'Higgins (ENR 7.1 A.1.b)."}, {"wp": "Puente Río Maipo → Ribera Norte Río Maipo → Cerro Lonquén", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Mantener al Norte del Río Maipo fuera de zona de instrucción SCBQ."}, {"wp": "Ladera Sur Cerro Lonquén → Melipilla (SCMP)", "alt": "4.000 o 5.500 ft (según coordinación)", "freq": "122.4 MHz / TIBA 118.2 MHz (en SCMP)", "note": "Precaución vuelos de instrucción en Melipilla (Zonas Bravo, Charlie y helicópteros)."}, {"wp": "Melipilla → Rumbo 209° directo Laguna Boyeruca → Vichuquén (SCVQ)", "alt": "5.500 ft AMSL", "freq": "127.5 MHz (Santiago Radio Sur) → TIBA 118.2 MHz", "note": "Aproximando a Vichuquén (SCVQ) o Pichilemu (SCPM) irradiar en 118.2 MHz."}], "warnings": "Respetar altitudes mínimas sobre áreas silvestres protegidas y verificar activación de zonas restringidas en el sector."}, {"id": "VICHUQUEN-MELIPILLA-SCTB", "origin": "SCVQ", "originName": "Vichuquén (SCVQ) / Melipilla (SCMP) / SW", "dest": "SCTB", "destName": "AD Eulogio Sánchez (Tobalaba)", "destCodes": ["SCTB"], "altitudeMode": "Llegada SW Baja (4.500 ft)", "aipRef": "AIP Vol. I ENR 7.16 B & ENR 7.5 A.3", "fplCasilla15": "DCT CERRO LA POBLACION DCT CERRO LA PATAGUA DCT LONQUEN DCT VIZCACHAS DCT LA FLORIDA", "fplCasilla18": "RMK/LLEGADA VISUAL SW VIA VIZCACHAS ENR 7.5 / ENR 7.16", "summary": "Retorno desde Vichuquén vía Cerro La Población y Cerro La Patagua (028° / 4.500 ft) hasta ribera sur Río Maipo, ladera sur C° Lonquén, Vizcachas y La Florida.", "legs": [{"wp": "DEP Vichuquén (SCVQ) → Cerro La Población", "alt": "Ascenso hacia 4.500 ft AMSL", "freq": "TIBA 118.2 MHz → 127.5 MHz (Santiago Radio)", "note": "Abandonar circuito de Vichuquén y establecer ascenso rumbo Noreste."}, {"wp": "Cerro La Población → Rumbo 028° directo Cerro La Patagua", "alt": "4.500 ft AMSL", "freq": "127.5 MHz → 122.4 MHz (Santiago Info)", "note": "Notificar Cerro La Patagua a Santiago Información (122.4 MHz)."}, {"wp": "Ribera Sur Río Maipo → Ladera Sur Cerro Lonquén → Vizcachas", "alt": "4.500 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Mantener ribera sur del Río Maipo hasta vertical Cerro Vizcachas."}, {"wp": "Vizcachas → Planta La Florida (4.500 ft) → Campus Univ. (4.000 ft) → TWR (3.800 ft)", "alt": "4.500 ft → 4.000 ft → 3.800 ft", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Si no logra contacto con TWR, mantener espera sobre La Florida a 4.500 ft virajes izquierda."}], "warnings": "Alternativa de llegada desde Lonquén: Vía Parque Bicentenario (ex Cerrillos) y Estadio Nacional descendiendo a 3.500 ft (ENR 7.5 A.1.b)."}, {"id": "SCTB-NORTE-BAJA", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "NORTE-BAJA", "destName": "Chacabuco (SCVH) / Peldehue (SCPD) / Norte Baja", "destCodes": ["SCVH", "SCPD", "SCAN", "SCSF", "SCQL"], "altitudeMode": "Baja (4.000 ft AMSL)", "aipRef": "AIP Vol. I ENR 7.1 A.4 & ENR 7.21", "fplCasilla15": "DCT ESTADIO NACIONAL DCT SAN CRISTOBAL DCT PAN DE AZUCAR DCT SCVH DCT CHACABUCO", "fplCasilla18": "RMK/SALIDA VISUAL NORTE BAJA 4000 FT ENR 7.1", "summary": "Salida Norte Baja cruzando Este Estadio Nacional a 4.000 ft, Cerro San Cristóbal (Antilén/Chacarillas), ladera Oeste Cerro Pan de Azúcar, vertical SCVH y Portezuelo Chacabuco.", "legs": [{"wp": "DEP RWY 19 SCTB → 3.000 ft AMSL → Viraje Derecha Este Estadio Nacional", "alt": "3.000 ft → 4.000 ft AMSL", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Cruzar cuadra Este Estadio Nacional nivelado a 4.000 ft AMSL."}, {"wp": "Cerro San Cristóbal (Piscina Antilén / Chacarillas)", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Mantener escucha en 133.1 MHz al cruzar cercanías de Vitacura (SCLC)."}, {"wp": "Ladera Weste Cerro Pan de Azúcar → Colina", "alt": "4.000 ft AMSL", "freq": "122.4 MHz → 118.6 MHz (Peldehue TWR)", "note": "Si aterriza en SCVH o SCPD, contactar Peldehue TWR 118.6 MHz en Colina."}, {"wp": "Vertical SCVH → Portezuelo / Túnel Chacabuco", "alt": "4.000 ft AMSL (luego según FPL)", "freq": "118.6 MHz / TIBA 126.75 MHz (SCVH)", "note": "Pasado Chacabuco continuar hacia San Felipe (SCSF) / Los Andes (SCAN) o destino."}], "warnings": "ATZ Peldehue (SCPD) clase D activo (GND a 1.500 ft AGL) y zonas de instrucción A-G compartidas con SCVH en 118.6 MHz."}, {"id": "SCTB-NORTE-ALTA", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "NORTE-ALTA", "destName": "San Felipe (SCSF) / La Serena (SCSE) / Norte Alta", "destCodes": ["SCSF", "SCAN", "SCSE", "SCLL", "SCAT"], "altitudeMode": "Alta (FL 105)", "aipRef": "AIP Vol. I ENR 7.1 A.5", "fplCasilla15": "DCT CERRO COLOCOLAN DCT SCSF", "fplCasilla18": "RMK/SALIDA VISUAL NORTE ALTA FL105 ENR 7.1", "summary": "Salida Norte Alta con viraje izquierda en ascenso rumbo Norte directo a Cerro Colocolán FL105 y San Felipe, evitando canales instrumentales de SCEL.", "legs": [{"wp": "DEP RWY 19 SCTB → Viraje Izquierda Rumbo Norte", "alt": "En ascenso hacia FL 105", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Mantener al Este de los canales instrumentales de SCEL."}, {"wp": "Cuadra Este Cerro Manquehue → Cerro Colocolán", "alt": "Alcanzar FL 105", "freq": "129.7 MHz (Santiago Radar) o 122.4 / 123.8 MHz", "note": "Transferencia a Santiago Radar / Información cuadra Este C° Manquehue."}, {"wp": "Cerro Colocolán → Directo San Felipe (SCSF)", "alt": "FL 105 (luego según FPL)", "freq": "129.7 MHz / 127.0 MHz (Stgo Radio Norte)", "note": "Precaución actividad de planeadores en precordillera."}], "warnings": "Precaución con sectores de vuelo de planeadores entre Manquehue, Colocolán y La Dehesa."}, {"id": "SCTB-OESTE-VINA-POLPAICO", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SCVM-POLPAICO", "destName": "Viña del Mar (SCVM) / Quintero / Olmué (Corredor Polpaico)", "destCodes": ["SCVM", "SCER", "SCOM", "SCQL", "SCDI"], "altitudeMode": "Corredor Norte-Weste (4.000 ft)", "aipRef": "AIP Vol. I ENR 7.3 (Salida Polpaico)", "fplCasilla15": "DCT SAN CRISTOBAL DCT PELDEHUE DCT TORTOLAS DCT POLPAICO DCT SCVM", "fplCasilla18": "RMK/SALIDA VISUAL POLPAICO PUNTOS I-J-K ENR 7.3", "summary": "Corredor Este a Oeste por el Norte de SCEL: Ruta Norte Baja hasta Punto I (Peldehue 4.000 ft), Punto J (Tórtolas, espera) y Punto K (Polpaico) hacia Viña del Mar.", "legs": [{"wp": "SCTB → Salida Norte Baja hasta Punto I PELDEHUE (SE C° Las Tórtolas)", "alt": "4.000 ft AMSL", "freq": "122.9 MHz → 122.4 MHz (Santiago Info)", "note": "Coord. Punto I Peldehue: 33°09'05\"S 070°41'16\"W."}, {"wp": "Punto I Peldehue → Punto J TÓRTOLAS (Borde Sur Embalse Relave)", "alt": "4.000 ft AMSL", "freq": "122.4 MHz / 129.7 MHz (Santiago Radar)", "note": "PUNTO DE ESPERA OBLIGATORIO en Punto J Tórtolas (33°09'05\"S 070°44'23\"W) hasta autorización ATC."}, {"wp": "Punto J Tórtolas → Punto K POLPAICO (Sector Weste Mina Polpaico)", "alt": "Mantener 4.000 ft AMSL", "freq": "129.7 MHz / 122.4 MHz", "note": "Coord. Punto K Polpaico: 33°08'50\"S 070°52'40\"W."}, {"wp": "Punto K Polpaico → Sector Viña del Mar (SCVM) / Destino", "alt": "Ascenso a discreción con ATC", "freq": "129.3 MHz (Viña APP) / 118.9 MHz (Viña TWR)", "note": "Contactar Viña Aproximación 129.3 MHz dentro de 23 NM VTN VOR/DME."}], "warnings": "NO cruzar hacia el Oeste desde Punto J Tórtolas sin autorización expresa de ATC (cruce al Norte de aproximaciones ILS SCEL)."}, {"id": "SCTB-OESTE-PADRE-HURTADO", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SCSN-CURACAVI", "destName": "Curacaví (SCCV) / Santo Domingo (SCSN) / Casablanca (Corredor Padre Hurtado)", "destCodes": ["SCCV", "SCSN", "SCCS", "SCBL", "SCTW", "SCFL", "SCRD"], "altitudeMode": "Corredor Sur-Weste (2.500 - 4.000 ft)", "aipRef": "AIP Vol. I ENR 7.3 (Salida Padre Hurtado)", "fplCasilla15": "DCT PARQUE OHIGGINS DCT VESPUCIO DCT PARKSUR DCT CRISTAL DCT TREBAL DCT TUNEL LO PRADO", "fplCasilla18": "RMK/SALIDA VISUAL PADRE HURTADO PUNTOS A-B-C-D ENR 7.3", "summary": "Corredor Este a Oeste por el Sur de SCEL: Punto A Vespucio (4.000 ft, espera), descenso a 3.000 ft por Parksur (Punto B), Cristal (Punto C) y Trebal (Punto D) hacia Túnel Lo Prado.", "legs": [{"wp": "SCTB → Salida Sur Baja vía Parque O'Higgins → Punto A VESPUCIO", "alt": "4.000 ft AMSL", "freq": "122.9 MHz → 122.4 MHz (Santiago Info)", "note": "PUNTO DE ESPERA en Punto A Vespucio con Velásquez (33°31'12\"S 070°42'14\"W) a 4.000 ft."}, {"wp": "Punto A Vespucio → Descenso a 3.000 ft → Punto B PARKSUR", "alt": "3.000 ft AMSL (nivelado)", "freq": "122.4 MHz / 121.1 MHz (Santiago Radar)", "note": "Cruzar borde SE recinto de vehículos (Punto B: 33°33'31\"S 070°44'06\"W) nivelado a 3.000 ft."}, {"wp": "Punto B Parksur → Punto C CRISTAL → Punto D TREBAL", "alt": "3.000 ft → Ascenso 4.000 ft con ATC", "freq": "122.4 MHz (Santiago Info)", "note": "Cristalerías Chile (33°33'58\"S 070°48'52\"W) → Planta El Trebal (33°32'26\"S 070°50'17\"W)."}, {"wp": "Punto D Trebal → Túnel Lo Prado → Curacaví (SCCV) / Santo Domingo (SCSN)", "alt": "4.000 ft o superior según coordinación", "freq": "127.7 MHz (Curacaví AFIS/TIBA) / 134.6 MHz (SCSN TWR)", "note": "Continuar hacia destino según Plan de Vuelo."}], "warnings": "Cruzar Parksur estrictamente nivelado a 3.000 ft para mantener separación bajo área de aproximación final de SCEL."}, {"id": "OESTE-PADRE-HURTADO-SCTB", "origin": "SCCV", "originName": "Curacaví (SCCV) / Santo Domingo (SCSN) / Viña (Weste)", "dest": "SCTB", "destName": "AD Eulogio Sánchez (Tobalaba) / Vitacura (SCLC)", "destCodes": ["SCTB", "SCLC"], "altitudeMode": "Llegada Weste (2.500 - 3.500 ft)", "aipRef": "AIP Vol. I ENR 7.7 (Llegada Padre Hurtado)", "fplCasilla15": "DCT TREBAL DCT SALON DCT PARKNORTE DCT CERRILLOS DCT ESTADIO NACIONAL", "fplCasilla18": "RMK/LLEGADA VISUAL PADRE HURTADO PUNTOS D-E-F-G ENR 7.7", "summary": "Ingreso desde el Oeste vía Punto D Trebal (3.000 ft, espera), descenso a 2.500 ft por Punto E Salón y Punto F Parknorte, ascenso a 3.500 ft a Punto G Cerrillos y SCTB.", "legs": [{"wp": "Directo Planta El Trebal (Punto D TREBAL — Espera al Sur)", "alt": "3.000 ft AMSL", "freq": "122.4 MHz (Santiago Info)", "note": "PUNTO DE ESPERA al Sur de Planta El Trebal (33°32'26\"S 070°50'17\"W) a 3.000 ft hasta autorización ATC."}, {"wp": "Punto D Trebal → Descenso a 2.500 ft → Punto E SALÓN", "alt": "2.500 ft AMSL (nivelado)", "freq": "122.4 MHz (Santiago Info)", "note": "Cruzar Salón T.J. Padre Hurtado (33°33'38\"S 070°48'11\"W) nivelado a 2.500 ft."}, {"wp": "Punto E Salón → Punto F PARKNORTE → Ascenso a 3.500 ft → Punto G CERRILLOS", "alt": "2.500 ft → 3.500 ft AMSL", "freq": "122.4 MHz (Santiago Info)", "note": "Parknorte (33°32'56\"S 070°44'54\"W) → THR Norte ex Cerrillos (33°29'07\"S 070°41'26\"W)."}, {"wp": "Punto G Cerrillos → Este Centro de Justicia → Norte Estadio Nacional → SCTB", "alt": "3.500 ft AMSL", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Contactar Tobalaba TWR 0,5 NM al Norte del Estadio Nacional."}], "warnings": "No abandonar el punto de espera Trebal hacia el Este sin autorización de Santiago Información (122.4 MHz)."}, {"id": "SCTB-SCLC-LOCAL", "origin": "SCTB", "originName": "AD Eulogio Sánchez (Tobalaba)", "dest": "SCLC", "destName": "AD Municipal de Vitacura (SCLC)", "destCodes": ["SCLC"], "altitudeMode": "Tramo Local TMA (4.000 ft)", "aipRef": "AIP Vol. I ENR 7.8 B", "fplCasilla15": "DCT ESTADIO NACIONAL DCT CERRO SAN CRISTOBAL DCT SCLC", "fplCasilla18": "RMK/RUTA VISUAL SCTB A SCLC ENR 7.8", "summary": "Conexión visual entre Tobalaba y Vitacura utilizando canal de salida al Norte hasta Cerro San Cristóbal a 4.000 ft AMSL y transición a frecuencia TIBA 133.1 MHz.", "legs": [{"wp": "DEP RWY 19 SCTB → Este Estadio Nacional → Cerro San Cristóbal", "alt": "4.000 ft AMSL", "freq": "122.9 MHz (Tobalaba TWR)", "note": "Seguir canal de salida Norte baja hasta sector Cerro San Cristóbal."}, {"wp": "Próximo a Cerro San Cristóbal → Circuito de Tránsito SCLC", "alt": "4.000 ft → Descenso circuito", "freq": "133.1 MHz (Vitacura TIBA)", "note": "Irradiar posición e intenciones en 133.1 MHz (precaución planeadores y remolques)."}], "warnings": "Intensa actividad de vuelo a vela (planeadores) y aeronaves remolcadoras en SCLC; mantener escucha activa en 133.1 MHz."}, {"id": "SCLC-SCTB-LOCAL", "origin": "SCLC", "originName": "AD Municipal de Vitacura (SCLC)", "dest": "SCTB", "destName": "AD Eulogio Sánchez (Tobalaba)", "destCodes": ["SCTB"], "altitudeMode": "Tramo Local TMA (3.200 - 4.000 ft)", "aipRef": "AIP Vol. I ENR 7.8 A", "fplCasilla15": "DCT ANTILEN DCT CERRO CALAN DCT SCTB", "fplCasilla18": "RMK/RUTA VISUAL SCLC A SCTB ENR 7.8", "summary": "Despegue RWY 26 Vitacura, ascenso a 3.200 ft, viraje izquierda en ascenso a 4.000 ft vía Piscina Antilén, costado Sur Av. Kennedy y Cerro Calán hacia Tobalaba.", "legs": [{"wp": "DEP RWY 26 SCLC → 3.200 ft AMSL → Viraje Izquierda", "alt": "3.200 ft → Ascenso 4.000 ft", "freq": "133.1 MHz (Vitacura TIBA)", "note": "No exceder 3.200 ft antes de virar a la izquierda."}, {"wp": "Piscina Antilén / Chacarillas → Costado Sur Av. Kennedy → Cerro Calán", "alt": "4.000 ft AMSL (QNH SCTB)", "freq": "133.1 MHz → 122.9 MHz (Tobalaba TWR)", "note": "Llamar a Tobalaba TWR próximo a Cerro Calán. Si no hay contacto, espera 0,5 NM Este C° Calán."}], "warnings": "Respetar estrictamente el costado Sur de Av. Kennedy para segregación con el circuito de Vitacura."}, {"id": "CRUCE-SANTIAGO-N-S", "origin": "NORTE", "originName": "Cruce Ciudad de Santiago (Norte → Sur)", "dest": "SUR-CRUCE", "destName": "Puente Río Maipo / Angostura (Desde Norte)", "destCodes": ["SCRG", "SCMP", "SCVQ"], "altitudeMode": "Cruce Urbano (4.500 → 4.000 ft)", "aipRef": "AIP Vol. I ENR 7.3 (Cruce N-S)", "fplCasilla15": "DCT CHACABUCO DCT VALLE CONCHALI DCT SAN CRISTOBAL DCT PARQUE OHIGGINS DCT PUENTE MAIPO", "fplCasilla18": "RMK/CRUCE VISUAL CIUDAD DE SANTIAGO N-S ENR 7.3", "summary": "Cruce visual sobre Santiago de Norte a Sur: 4.500 ft por Portezuelo Chacabuco y Valle de Conchalí, descenso a 4.000 ft en Cerro San Cristóbal hacia Parque O'Higgins y Sur.", "legs": [{"wp": "Portezuelo Chacabuco (al Este canales instrumentales) → Valle de Conchalí", "alt": "4.500 ft AMSL (ATIS Santiago)", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Mantener al Este de los ejes de aproximación ILS de SCEL."}, {"wp": "Costado Norweste Cerro San Cristóbal → Descenso a 4.000 ft", "alt": "4.500 ft → 4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Precaución tránsito saliendo de SCLC (Vitacura)."}, {"wp": "Costado Sur Parque O'Higgins → Interceptar Salida Sur Baja SCTB", "alt": "4.000 ft AMSL", "freq": "122.4 / 123.8 MHz (Santiago Info)", "note": "Continuar por costado Este ex Cerrillos, Cerro Chena y Puente Río Maipo."}], "warnings": "Mantener escucha permanente en 122.4 MHz y observar tránsito local en SCLC y SCBQ."}];
+
+  const vacOriginSelect = document.getElementById('vacOriginSelect');
+  const vacDestSelect = document.getElementById('vacDestSelect');
+  const vacSearchInput = document.getElementById('vacSearchInput');
+  const clearVacBtn = document.getElementById('clearVacBtn');
+  const vacResultsContainer = document.getElementById('vacResultsContainer');
+  const vacChips = document.querySelectorAll('.vac-chip');
+  let selectedVacId = '';
+
+  function renderVacRoutes() {
+    const orig = vacOriginSelect.value;
+    const dest = vacDestSelect.value;
+    const q = normalize(vacSearchInput.value.trim());
+
+    const filtered = VAC_ROUTES.filter(r => {
+      if (selectedVacId && r.id !== selectedVacId) return false;
+      if (orig && r.origin !== orig) return false;
+      if (dest && r.dest !== dest) return false;
+      if (q) {
+        const legsText = r.legs.map(l => `${l.wp} ${l.alt} ${l.freq} ${l.note}`).join(' ');
+        const hay = normalize(`${r.origin} ${r.originName} ${r.dest} ${r.destName} ${r.summary} ${r.fplCasilla15} ${legsText}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    vacChips.forEach(c => c.classList.toggle('active', c.dataset.route === selectedVacId && selectedVacId !== ''));
+
+    if (filtered.length === 0) {
+      vacResultsContainer.innerHTML = `
+        <div class="empty-state" style="display:block;">
+          <p style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">No hay un corredor directo con esa combinación exacta</p>
+          <p>Presiona <strong>Mostrar Todas</strong> para explorar los 13 corredores visuales publicados en AIP Chile ENR 7.</p>
+        </div>
+      `;
+      return;
+    }
+
+    vacResultsContainer.innerHTML = filtered.map(r => {
+      const stepsHtml = r.legs.map((step, idx) => `
+        <div style="display:flex; gap:0.75rem; align-items:flex-start; padding:0.6rem 0.75rem; background:var(--bg-freq-box); border:1px solid var(--border-hairline); border-radius:7px;">
+          <div style="background:var(--garmin-blue); color:#ffffff; font-weight:800; font-size:0.75rem; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+            ${idx + 1}
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.88rem; color:var(--text-primary);">${step.wp}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.25rem; font-size:0.75rem;">
+              <span style="background:var(--avionics-green-bg); color:var(--avionics-green); font-weight:700; padding:0.12rem 0.45rem; border-radius:4px;">ALT: ${step.alt}</span>
+              <span style="background:var(--garmin-blue-bg); color:var(--garmin-blue); font-weight:700; padding:0.12rem 0.45rem; border-radius:4px;">COM: ${step.freq}</span>
+            </div>
+            <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.28rem;">${step.note}</div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="route-leg-card" style="border-left-width: 5px;">
+          <div class="route-leg-header">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span class="oaci-badge">${r.origin}</span>
+              <span style="font-weight:800; color:var(--garmin-blue);">→</span>
+              <strong style="font-size:0.98rem; color:var(--text-primary);">${r.destName}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+              <span class="elev-badge">${r.altitudeMode}</span>
+              <span class="aip-ref-tag">${r.aipRef}</span>
+            </div>
+          </div>
+
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.75rem;">${r.summary}</p>
+
+          <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.8rem;">
+            ${stepsHtml}
+          </div>
+
+          <div style="background:var(--bg-rwy-box); border:1px solid var(--border-hairline); border-radius:7px; padding:0.65rem 0.8rem; margin-bottom:0.6rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.3rem;">
+              <span style="font-size:0.71rem; font-weight:800; text-transform:uppercase; color:var(--text-secondary);">Sugerencia Casilla 15 / 18 FPL (IFIS / SIPLAM)</span>
+              <button class="copy-btn" onclick="copyText('${r.fplCasilla15} | ${r.fplCasilla18}', this)">Copiar Ruta FPL</button>
+            </div>
+            <div style="font-family:monospace; font-size:0.8rem; color:var(--text-primary); font-weight:600;">
+              <strong>RUTA (15):</strong> ${r.fplCasilla15}<br/>
+              <strong>OTROS (18):</strong> ${r.fplCasilla18}
+            </div>
+          </div>
+
+          <div class="pcl-banner" style="font-size:0.75rem;">
+            ⚠️ Precaución / Restricción: ${r.warnings} (Verificar Carta VAC y NOTAM vigentes).
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  vacOriginSelect.addEventListener('change', () => { selectedVacId = ''; renderVacRoutes(); });
+  vacDestSelect.addEventListener('change', () => { selectedVacId = ''; renderVacRoutes(); });
+  vacSearchInput.addEventListener('input', () => { selectedVacId = ''; renderVacRoutes(); });
+
+  clearVacBtn.addEventListener('click', () => {
+    vacOriginSelect.value = '';
+    vacDestSelect.value = '';
+    vacSearchInput.value = '';
+    selectedVacId = '';
+    renderVacRoutes();
+  });
+
+  vacChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const rid = chip.dataset.route;
+      if (selectedVacId === rid) {
+        selectedVacId = '';
+      } else {
+        selectedVacId = rid;
+        vacOriginSelect.value = '';
+        vacDestSelect.value = '';
+        vacSearchInput.value = '';
+      }
+      renderVacRoutes();
+    });
+  });
+
+  renderVacRoutes();
+
   populateDropdowns();
 
   // Load saved route if any
   (function initSavedRoute() {
     try {
-      const saved = JSON.parse(localStorage.getItem('meq_freq_route_v5') || '{}');
+      const saved = JSON.parse(localStorage.getItem('meq_freq_route_v6') || '{}');
       if (saved.origin) routeOrigin.value = saved.origin;
       if (saved.enroute) routeEnroute.value = saved.enroute;
       if (saved.dest) routeDest.value = saved.dest;
