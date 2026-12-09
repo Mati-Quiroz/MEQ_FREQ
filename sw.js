@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v6-nav-visual-vac';
+const CACHE_NAME = 'meq-freq-v7-searchable-inputs';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

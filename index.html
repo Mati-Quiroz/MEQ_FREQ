@@ -499,6 +499,90 @@
       color: var(--garmin-blue);
     }
 
+
+    /* Searchable Autocomplete Inputs */
+    .ac-wrapper {
+      position: relative;
+      width: 100%;
+    }
+    .ac-input {
+      padding-right: 2.1rem !important;
+    }
+    .ac-clear-x {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+      line-height: 1;
+    }
+    .ac-clear-x:hover {
+      color: var(--avionics-red);
+    }
+    .ac-wrapper.has-val .ac-clear-x {
+      display: block;
+    }
+    .ac-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--garmin-blue);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 400;
+      display: none;
+    }
+    .ac-list.open {
+      display: block;
+    }
+    .ac-item {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ac-item:last-child {
+      border-bottom: none;
+    }
+    .ac-item:hover, .ac-item.active {
+      background: var(--garmin-blue-bg);
+    }
+    .ac-item-code {
+      font-weight: 800;
+      color: var(--garmin-blue);
+      white-space: nowrap;
+    }
+    .ac-item-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+    .ac-empty {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     /* ==========================================================================
        STATS & VIEW CONTROLS BAR
        ========================================================================== */
@@ -1566,10 +1650,13 @@
         </div>
 
         <div class="field-group">
-          <label for="oaciSelect">Aeródromo / Helipuerto / FIR</label>
-          <select id="oaciSelect">
-            <option value="">Todos los lugares (AD / HLP / FIR)</option>
-          </select>
+          <label for="oaciInput">Aeródromo / Helipuerto / FIR</label>
+          <div class="ac-wrapper" id="oaciWrap">
+            <input type="text" id="oaciInput" class="ac-input" placeholder="Escribir OACI o lugar (ej: SCTB, Calama)..." autocomplete="off" />
+            <button type="button" class="ac-clear-x" id="oaciClearX" title="Limpiar filtro">✕</button>
+            <input type="hidden" id="oaciSelect" value="" />
+            <div class="ac-list" id="oaciList"></div>
+          </div>
         </div>
 
         <div class="field-group">
@@ -1680,10 +1767,13 @@
 
       <div class="route-builder-grid">
         <div class="field-group">
-          <label for="routeOrigin">1. Aeródromo de Salida (DEP)</label>
-          <select id="routeOrigin">
-            <option value="">Seleccionar salida...</option>
-          </select>
+          <label for="routeOriginInput">1. Aeródromo de Salida (DEP)</label>
+          <div class="ac-wrapper" id="routeOriginWrap">
+            <input type="text" id="routeOriginInput" class="ac-input" placeholder="Escribir OACI o nombre (ej: SCTB)..." autocomplete="off" />
+            <button type="button" class="ac-clear-x" id="routeOriginClearX" title="Quitar salida">✕</button>
+            <input type="hidden" id="routeOrigin" value="" />
+            <div class="ac-list" id="routeOriginList"></div>
+          </div>
         </div>
 
         <div class="field-group">
@@ -1699,18 +1789,24 @@
         </div>
 
         <div class="field-group">
-          <label for="routeDest">3. Aeródromo de Destino (ARR)</label>
-          <select id="routeDest">
-            <option value="">Seleccionar destino...</option>
-          </select>
+          <label for="routeDestInput">3. Aeródromo de Destino (ARR)</label>
+          <div class="ac-wrapper" id="routeDestWrap">
+            <input type="text" id="routeDestInput" class="ac-input" placeholder="Escribir OACI o nombre (ej: SCRG)..." autocomplete="off" />
+            <button type="button" class="ac-clear-x" id="routeDestClearX" title="Quitar destino">✕</button>
+            <input type="hidden" id="routeDest" value="" />
+            <div class="ac-list" id="routeDestList"></div>
+          </div>
         </div>
 
         <div style="display:flex; gap:0.45rem;">
           <div class="field-group" style="flex:1;">
-            <label for="routeAltn">4. Alternativa (ALTN)</label>
-            <select id="routeAltn">
-              <option value="">Opcional...</option>
-            </select>
+            <label for="routeAltnInput">4. Alternativa (ALTN)</label>
+            <div class="ac-wrapper" id="routeAltnWrap">
+              <input type="text" id="routeAltnInput" class="ac-input" placeholder="Opcional (ej: SCSN)..." autocomplete="off" />
+              <button type="button" class="ac-clear-x" id="routeAltnClearX" title="Quitar alternativa">✕</button>
+              <input type="hidden" id="routeAltn" value="" />
+              <div class="ac-list" id="routeAltnList"></div>
+            </div>
           </div>
           <button class="btn-clear" id="clearRouteBtn" style="align-self:end;" title="Borrar tramo">Borrar</button>
         </div>
@@ -1800,10 +1896,13 @@
           <span class="aip-ref-tag">Cabina</span>
         </h2>
         <div class="field-group">
-          <label for="windAdSelect">Cargar Pista desde Aeródromo (Opcional)</label>
-          <select id="windAdSelect">
-            <option value="">Seleccionar aeródromo para cargar rumbo de pista...</option>
-          </select>
+          <label for="windAdInput">Cargar Pista desde Aeródromo (Opcional)</label>
+          <div class="ac-wrapper" id="windAdWrap">
+            <input type="text" id="windAdInput" class="ac-input" placeholder="Escribir OACI o nombre (ej: SCEL, Tobalaba)..." autocomplete="off" />
+            <button type="button" class="ac-clear-x" id="windAdClearX" title="Limpiar">✕</button>
+            <input type="hidden" id="windAdSelect" value="" />
+            <div class="ac-list" id="windAdList"></div>
+          </div>
         </div>
         <div class="tool-inputs-row">
           <div class="field-group">
@@ -2340,6 +2439,141 @@
   // Wind calculator selector
   const windAdSelect = document.getElementById('windAdSelect');
 
+  // Reusable Searchable Autocomplete Controller (supports typing ICAO or Airport Name)
+  const acControllers = {};
+
+  function setupAutocomplete({ key, inputEl, hiddenEl, listEl, wrapEl, clearEl, items, onSelect }) {
+    let activeIdx = -1;
+    let currentMatches = [];
+
+    function syncVisualState() {
+      wrapEl.classList.toggle('has-val', Boolean(inputEl.value.trim() || hiddenEl.value));
+    }
+
+    function setValue(code, triggerCallback = true) {
+      hiddenEl.value = code || '';
+      if (!code) {
+        inputEl.value = '';
+      } else {
+        const found = items.find(it => it.code === code);
+        inputEl.value = found ? `${found.code} — ${found.label}` : code;
+      }
+      syncVisualState();
+      if (triggerCallback && onSelect) onSelect(hiddenEl.value);
+    }
+
+    function renderList(filterText) {
+      const q = normalize((filterText || '').trim());
+      currentMatches = items.filter(it => {
+        if (!q) return true;
+        return normalize(`${it.code} ${it.label} ${it.extra || ''}`).includes(q);
+      }).slice(0, 60);
+
+      activeIdx = -1;
+      if (currentMatches.length === 0) {
+        listEl.innerHTML = `<div class="ac-empty">Sin coincidencias para "${filterText}"</div>`;
+      } else {
+        listEl.innerHTML = currentMatches.map((it, idx) => `
+          <div class="ac-item" data-idx="${idx}">
+            <span class="ac-item-code">${it.code}</span>
+            <span class="ac-item-name">${it.label}${it.extra ? ' • ' + it.extra : ''}</span>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.ac-item').forEach(row => {
+          row.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const chosen = currentMatches[parseInt(row.dataset.idx, 10)];
+            if (chosen) {
+              setValue(chosen.code, true);
+              listEl.classList.remove('open');
+            }
+          });
+        });
+      }
+      listEl.classList.add('open');
+    }
+
+    inputEl.addEventListener('focus', () => {
+      // Select all text on focus so user can immediately type new ICAO
+      inputEl.select();
+      renderList('');
+    });
+
+    inputEl.addEventListener('input', () => {
+      syncVisualState();
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        hiddenEl.value = '';
+        if (onSelect) onSelect('');
+      }
+      renderList(raw);
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (!listEl.classList.contains('open')) return;
+      const rows = listEl.querySelectorAll('.ac-item');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (rows.length > 0) {
+          activeIdx = (activeIdx + 1) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('active', i === activeIdx));
+          rows[activeIdx].scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (rows.length > 0) {
+          activeIdx = (activeIdx - 1 + rows.length) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('active', i === activeIdx));
+          rows[activeIdx].scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeIdx >= 0 && currentMatches[activeIdx]) {
+          setValue(currentMatches[activeIdx].code, true);
+          listEl.classList.remove('open');
+        } else if (currentMatches.length > 0) {
+          // If user typed exact ICAO (e.g. "SCTB") or top match, select first match immediately
+          const exact = currentMatches.find(m => m.code.toLowerCase() === inputEl.value.trim().toLowerCase());
+          const pick = exact || currentMatches[0];
+          setValue(pick.code, true);
+          listEl.classList.remove('open');
+        }
+      } else if (e.key === 'Escape') {
+        listEl.classList.remove('open');
+      }
+    });
+
+    inputEl.addEventListener('blur', () => {
+      setTimeout(() => {
+        listEl.classList.remove('open');
+        // If user typed a valid 4-letter ICAO directly without pressing Enter, auto-resolve it!
+        const typed = inputEl.value.trim().toUpperCase();
+        if (typed && !hiddenEl.value) {
+          const exact = items.find(m => m.code === typed);
+          if (exact) {
+            setValue(exact.code, true);
+            return;
+          }
+        }
+        if (hiddenEl.value) {
+          const found = items.find(it => it.code === hiddenEl.value);
+          if (found) inputEl.value = `${found.code} — ${found.label}`;
+        } else {
+          inputEl.value = '';
+        }
+        syncVisualState();
+      }, 150);
+    });
+
+    clearEl.addEventListener('click', () => {
+      setValue('', true);
+      inputEl.focus();
+    });
+
+    acControllers[key] = { setValue };
+  }
+
   function populateDropdowns() {
     const map = new Map();
     const adOnlyMap = new Map();
@@ -2355,27 +2589,83 @@
         }
       }
     });
-    const sorted = Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-    sorted.forEach(([oaci, lugar]) => {
-      const opt = document.createElement('option');
-      opt.value = oaci;
-      opt.textContent = `${oaci} — ${lugar}`;
-      oaciSelect.appendChild(opt);
+
+    const allPlaces = Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([code, label]) => ({ code, label }));
+
+    const adPlaces = Array.from(adOnlyMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([code, item]) => ({
+        code,
+        label: item.lugar,
+        extra: (item.pistas && item.pistas.length > 0 && item.pistas[0].orientacion !== 'Consultar AIP') ? `RWY ${item.pistas[0].orientacion}` : ''
+      }));
+
+    const windPlaces = adPlaces.filter(p => p.extra);
+
+    setupAutocomplete({
+      key: 'oaci',
+      inputEl: document.getElementById('oaciInput'),
+      hiddenEl: oaciSelect,
+      listEl: document.getElementById('oaciList'),
+      wrapEl: document.getElementById('oaciWrap'),
+      clearEl: document.getElementById('oaciClearX'),
+      items: allPlaces,
+      onSelect: () => render()
     });
 
-    const sortedAds = Array.from(adOnlyMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-    sortedAds.forEach(([oaci, item]) => {
-      [routeOrigin, routeDest, routeAltn].forEach(sel => {
-        const opt = document.createElement('option');
-        opt.value = oaci;
-        opt.textContent = `${oaci} — ${item.lugar}`;
-        sel.appendChild(opt);
-      });
-      if (item.pistas && item.pistas.length > 0 && item.pistas[0].orientacion !== 'Consultar AIP') {
-        const optW = document.createElement('option');
-        optW.value = oaci;
-        optW.textContent = `${oaci} — ${item.lugar} (RWY ${item.pistas[0].orientacion})`;
-        windAdSelect.appendChild(optW);
+    setupAutocomplete({
+      key: 'routeOrigin',
+      inputEl: document.getElementById('routeOriginInput'),
+      hiddenEl: routeOrigin,
+      listEl: document.getElementById('routeOriginList'),
+      wrapEl: document.getElementById('routeOriginWrap'),
+      clearEl: document.getElementById('routeOriginClearX'),
+      items: adPlaces,
+      onSelect: () => saveAndRenderRoute()
+    });
+
+    setupAutocomplete({
+      key: 'routeDest',
+      inputEl: document.getElementById('routeDestInput'),
+      hiddenEl: routeDest,
+      listEl: document.getElementById('routeDestList'),
+      wrapEl: document.getElementById('routeDestWrap'),
+      clearEl: document.getElementById('routeDestClearX'),
+      items: adPlaces,
+      onSelect: () => saveAndRenderRoute()
+    });
+
+    setupAutocomplete({
+      key: 'routeAltn',
+      inputEl: document.getElementById('routeAltnInput'),
+      hiddenEl: routeAltn,
+      listEl: document.getElementById('routeAltnList'),
+      wrapEl: document.getElementById('routeAltnWrap'),
+      clearEl: document.getElementById('routeAltnClearX'),
+      items: adPlaces,
+      onSelect: () => saveAndRenderRoute()
+    });
+
+    setupAutocomplete({
+      key: 'windAd',
+      inputEl: document.getElementById('windAdInput'),
+      hiddenEl: windAdSelect,
+      listEl: document.getElementById('windAdList'),
+      wrapEl: document.getElementById('windAdWrap'),
+      clearEl: document.getElementById('windAdClearX'),
+      items: windPlaces,
+      onSelect: (code) => {
+        if (!code) return;
+        const item = FREQ_DATA.find(r => r.oaci === code && r.pistas && r.pistas.length > 0);
+        if (item) {
+          const rwyNum = parseInt(item.pistas[0].orientacion.split('/')[0], 10);
+          if (!isNaN(rwyNum)) {
+            windRwyHeading.value = rwyNum * 10;
+            calcWind();
+          }
+        }
       }
     });
   }
@@ -2415,13 +2705,13 @@
   function addToFlightRoute(oaci) {
     if (!oaci || !oaci.startsWith('SC')) return;
     if (!routeOrigin.value) {
-      routeOrigin.value = oaci;
+      acControllers.routeOrigin.setValue(oaci, false);
     } else if (!routeDest.value && routeOrigin.value !== oaci) {
-      routeDest.value = oaci;
+      acControllers.routeDest.setValue(oaci, false);
     } else if (!routeAltn.value && routeDest.value !== oaci) {
-      routeAltn.value = oaci;
+      acControllers.routeAltn.setValue(oaci, false);
     } else {
-      routeDest.value = oaci;
+      acControllers.routeDest.setValue(oaci, false);
     }
     saveAndRenderRoute();
     switchMainView('view-flight');
@@ -2628,10 +2918,10 @@
   });
 
   clearRouteBtn.addEventListener('click', () => {
-    routeOrigin.value = '';
+    acControllers.routeOrigin.setValue('', false);
     routeEnroute.value = '';
-    routeDest.value = '';
-    routeAltn.value = '';
+    acControllers.routeDest.setValue('', false);
+    acControllers.routeAltn.setValue('', false);
     saveAndRenderRoute();
   });
 
@@ -2763,7 +3053,7 @@
 
   clearBtn.addEventListener('click', () => {
     searchInput.value = '';
-    oaciSelect.value = '';
+    acControllers.oaci.setValue('', false);
     categorySelect.value = '';
     serviceSelect.value = '';
     surfaceSelect.value = '';
@@ -2771,12 +3061,13 @@
   });
 
   chips.forEach(chip => {
+    if (chip.classList.contains('vac-chip')) return;
     chip.addEventListener('click', () => {
       const oaci = chip.dataset.oaci;
       if (oaciSelect.value === oaci) {
-        oaciSelect.value = '';
+        acControllers.oaci.setValue('', false);
       } else {
-        oaciSelect.value = oaci;
+        acControllers.oaci.setValue(oaci, false);
       }
       render();
     });
@@ -2930,10 +3221,10 @@
   (function initSavedRoute() {
     try {
       const saved = JSON.parse(localStorage.getItem('meq_freq_route_v6') || '{}');
-      if (saved.origin) routeOrigin.value = saved.origin;
+      if (saved.origin) acControllers.routeOrigin.setValue(saved.origin, false);
       if (saved.enroute) routeEnroute.value = saved.enroute;
-      if (saved.dest) routeDest.value = saved.dest;
-      if (saved.altn) routeAltn.value = saved.altn;
+      if (saved.dest) acControllers.routeDest.setValue(saved.dest, false);
+      if (saved.altn) acControllers.routeAltn.setValue(saved.altn, false);
     } catch (e) {}
     saveAndRenderRoute();
   })();
