@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v4-emerg-checklists';
+const CACHE_NAME = 'meq-freq-v5-efb-pro';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
