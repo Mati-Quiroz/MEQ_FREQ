@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v8-vac-offline-charts';
+const CACHE_NAME = 'meq-freq-v9-sctb-twy-diagram';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
