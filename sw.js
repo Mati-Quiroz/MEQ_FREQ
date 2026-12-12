@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v12-dropdown-fixed';
+const CACHE_NAME = 'meq-freq-v13-clean-build';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
