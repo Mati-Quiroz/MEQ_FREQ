@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MEQ_FREQ" />
   <link rel="manifest" href="./manifest.json" />
@@ -1700,88 +1701,6 @@
     /* ==========================================================================
        RESPONSIVE BREAKPOINTS: IPAD & MOBILE PHONES
        ============================================================<!-- EFB Dropdown Navigation Menu & Submenus -->
-<nav class="nav-bar" aria-label="Menú principal desplegable">
-  <div class="nav-container">
-    <div class="menu-dropdown" id="mainMenuDropdown">
-      <button type="button" class="menu-trigger-btn" id="menuTriggerBtn" aria-expanded="false" aria-haspopup="true">
-        <span style="display:flex; align-items:center; gap:0.45rem;">
-          <span>☰</span>
-          <span id="activeMenuLabel">Directorio AD / HLP / Radioayudas</span>
-        </span>
-        <span class="menu-caret" id="menuCaret">▼</span>
-      </button>
-
-      <div class="menu-panel" id="mainMenuPanel" role="menu">
-        <!-- Grupo 1: Directorio y Frecuencias -->
-        <div class="menu-group">
-          <div class="menu-group-title">📻 Directorio Aeronáutico</div>
-          <button type="button" class="menu-item active" data-view="view-directory" data-label="Directorio AD / HLP / Radioayudas">
-            <span>Directorio Completo (AD / HLP / VOR / ILS)</span>
-            <span class="menu-tag" id="totalBadge">592</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="quickFilterCategory('Aeródromo Controlado / AFIS / MIL', 'Controlados / AFIS / MIL')">
-            <span>↳ Aeródromos Controlados / AFIS / MIL</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="quickFilterCategory('No Controlado (TIBA / PCL / Privada)', 'No Controlados (TIBA / PCL)')">
-            <span>↳ Aeródromos No Controlados (TIBA / PCL)</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="quickFilterCategory('Helipuertos (AD 3.2)', 'Helipuertos (AD 3.2)')">
-            <span>↳ Helipuertos (AD 3.2)</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="quickFilterCategory('Radioayudas (VOR / ILS / DME)', 'Radioayudas (VOR / ILS / DME)')">
-            <span>↳ Radioayudas (VOR / ILS / DME)</span>
-          </button>
-        </div>
-
-        <!-- Grupo 2: Planificación de Vuelo -->
-        <div class="menu-group">
-          <div class="menu-group-title">✈️ Planificación y Ruta</div>
-          <button type="button" class="menu-item" data-view="view-flight" data-label="Mi Vuelo (Tramo)">
-            <span>Mi Vuelo — Frecuencias por Tramo</span>
-            <span class="menu-tag" id="routeBadge">0</span>
-          </button>
-          <button type="button" class="menu-item" data-view="view-vac" data-label="Navegación Visual (VAC / TMA)">
-            <span>Navegación Visual (Corredores y Cartas VAC)</span>
-            <span class="menu-tag">ENR 7</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="openVacChartFromMenu('TWY_SCTB_Plano_AIP')">
-            <span>↳ Plano Rodaje SCTB (Croquis TWY)</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="openVacChartFromMenu('TWY_SCTB_Tobalaba')">
-            <span>↳ Diagrama Satelital TWY SCTB</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="openVacChartFromMenu('VRC-1_TMA_Santiago_Norte')">
-            <span>↳ Carta VRC-1 TMA Santiago Norte</span>
-          </button>
-          <button type="button" class="menu-subitem" onclick="openVacChartFromMenu('VRC-2_TMA_Santiago_Sur')">
-            <span>↳ Carta VRC-2 TMA Santiago Sur</span>
-          </button>
-        </div>
-
-        <!-- Grupo 3: Herramientas y Emergencias -->
-        <div class="menu-group">
-          <div class="menu-group-title">🧭 Cabina y Emergencias</div>
-          <button type="button" class="menu-item" data-view="view-tools" data-label="Herramientas de Cabina">
-            <span>Herramientas (Viento / TL / Conversor)</span>
-            <span class="menu-tag">EFB</span>
-          </button>
-          <button type="button" class="menu-subitem emerg-item" onclick="openEmergTabFromMenu('tab-mayday')">
-            <span>↳ Emergencia MAYDAY / PAN PAN (7700)</span>
-          </button>
-          <button type="button" class="menu-subitem emerg-item" onclick="openEmergTabFromMenu('tab-comfail')">
-            <span>↳ Falla Comunicaciones (7600)</span>
-          </button>
-          <button type="button" class="menu-subitem emerg-item" onclick="openEmergTabFromMenu('tab-intercept')">
-            <span>↳ Interceptación y Señales (ENR 1.12)</span>
-          </button>
-          <button type="button" class="menu-subitem emerg-item" onclick="openEmergTabFromMenu('tab-sar')">
-            <span>↳ Señales SAR y Niveles Semicirculares</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</nav>
 
      }
       .quick-refs {
@@ -1873,22 +1792,6 @@
 </div>
 
 <!-- EFB Main Navigation Tabs -->
-<nav class="nav-bar" aria-label="Navegación principal">
-  <div class="nav-container">
-    <button class="nav-tab active" data-view="view-directory">
-      📻 Directorio AD / HLP / Radioayudas <span class="nav-badge" id="totalBadge">592</span>
-    </button>
-    <button class="nav-tab" data-view="view-flight">
-      ✈️ Mi Vuelo (Tramo) <span class="nav-badge" id="routeBadge">0</span>
-    </button>
-    <button class="nav-tab" data-view="view-vac">
-      🗺️ Navegación Visual (VAC / TMA) <span class="nav-badge">ENR 7</span>
-    </button>
-    <button class="nav-tab" data-view="view-tools">
-      🧭 Herramientas de Cabina (Viento / TL / Conversor)
-    </button>
-  </div>
-</nav>
 
 <main>
   <!-- ========================================================================
@@ -2650,21 +2553,23 @@
   const appViews = document.querySelectorAll('.app-view');
 
   function closeDropdownMenu() {
-    menuDropdown.classList.remove('open');
-    menuTriggerBtn.setAttribute('aria-expanded', 'false');
+    if (menuDropdown) menuDropdown.classList.remove('open');
+    if (menuTriggerBtn) menuTriggerBtn.setAttribute('aria-expanded', 'false');
   }
 
-  menuTriggerBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isOpen = menuDropdown.classList.toggle('open');
-    menuTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-  });
+  if (menuTriggerBtn && menuDropdown) {
+    menuTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = menuDropdown.classList.toggle('open');
+      menuTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
 
-  document.addEventListener('click', (e) => {
-    if (!menuDropdown.contains(e.target)) {
-      closeDropdownMenu();
-    }
-  });
+    document.addEventListener('click', (e) => {
+      if (!menuDropdown.contains(e.target)) {
+        closeDropdownMenu();
+      }
+    });
+  }
 
   function switchMainView(viewId, labelText) {
     menuItems.forEach(m => {

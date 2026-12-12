@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v11-sctb-plano-dropdown';
+const CACHE_NAME = 'meq-freq-v12-dropdown-fixed';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
