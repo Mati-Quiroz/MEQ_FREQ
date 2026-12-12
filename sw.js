@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meq-freq-v14-clean-reset';
+const CACHE_NAME = 'meq-freq-v15-yt-route-dropdown';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
