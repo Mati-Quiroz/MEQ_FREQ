@@ -376,7 +376,8 @@
       padding: 0.4rem;
     }
     .menu-dropdown.open .menu-panel {
-      display: block;
+      display: block !important;
+      z-index: 900;
     }
     .menu-group {
       padding: 0.3rem 0;
@@ -482,9 +483,9 @@
       max-width: 1380px;
       margin: 0 auto;
       display: flex;
+      align-items: center;
       gap: 0.5rem;
-      overflow-x: auto;
-      scrollbar-width: none;
+      overflow: visible;
     }
 
     .nav-container::-webkit-scrollbar {
@@ -2711,13 +2712,14 @@
   }
 
   if (menuTriggerBtn && menuDropdown) {
-    menuTriggerBtn.addEventListener('click', (e) => {
+    menuTriggerBtn.addEventListener('click', function(e) {
+      e.preventDefault();
       e.stopPropagation();
       const isOpen = menuDropdown.classList.toggle('open');
       menuTriggerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', function(e) {
       if (!menuDropdown.contains(e.target)) {
         closeDropdownMenu();
       }
